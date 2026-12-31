@@ -103,7 +103,7 @@ flowchart TB
 ## Roadmap
 
 - [x] **Step 1:** High-level architecture & sync/async lane isolation ([docs/architecture.md](./docs/architecture.md))
-- [ ] **Step 2:** Deep dive — Traffic Shaper & sub-minute TPM reservation math
+- [x] **Step 2:** Deep dive — Traffic Shaper & sub-minute TPM reservation math ([docs/traffic-shaping.md](./docs/traffic-shaping.md))
 - [ ] **Step 3:** Deep dive — FEFO credit ledger schema, Lua scripts & mid-flight expiry edge cases
 - [ ] **Step 4:** Interactive web simulator (trigger P2 spikes, watch P0 latency stay flat & FEFO grants drain in real time)
 - [ ] **Step 5:** Runnable prototype with Redis + PostgreSQL and failure-injection tests
