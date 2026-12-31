@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>token-ledger-gateway — Interactive Simulator</title>
+  <title>token-ledger-gateway — Executive &amp; Technical Simulator</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -57,7 +57,7 @@
           <span class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Interactive Simulator</span>
         </div>
         <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-          Lesson 1: Priority TPM Traffic Shaping (P0/P1/P2) &amp; FEFO Credit Accounting
+          Shared AI Gateway for Wealth Advisory, Retail Support &amp; Compliance — Protecting Client Speed &amp; Eliminating Wasted AI Credits
         </p>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
@@ -70,42 +70,99 @@
       </div>
     </header>
 
+    <!-- Executive Overview + Guided 1-Click Demos -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
+      <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
+        <div class="space-y-1 max-w-3xl">
+          <h2 class="text-sm font-semibold text-[var(--foreground)]">Executive Summary (In Plain English)</h2>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            Our three business units share one AI engine with a fixed speed limit. This simulator demonstrates two business safeguards:
+            <strong class="text-[var(--foreground)]">(1) VIP Speed Protection</strong> — giving Wealth Advisors a permanent express lane so heavy Compliance document uploads never slow down live client conversations; and
+            <strong class="text-[var(--foreground)]">(2) Smart Credit Spending</strong> — automatically spending soon-to-expire promotional AI credits before monthly plans, with an audit-ready financial ledger.
+          </p>
+        </div>
+      </div>
+
+      <!-- Guided Executive Story Buttons -->
+      <div class="pt-2 border-t border-[var(--card-border)] space-y-2">
+        <div class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">Guided 1-Click Demos for Senior Management:</div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+          <button id="demo-problem" class="text-left p-2.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--error)] transition cursor-pointer space-y-0.5">
+            <div class="text-xs font-semibold text-[var(--error)]">Demo 1: See the Problem (Unprotected)</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Watch a Compliance batch surge slow down VIP Wealth Advisors.</div>
+          </button>
+          <button id="demo-solution" class="text-left p-2.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--success)] transition cursor-pointer space-y-0.5">
+            <div class="text-xs font-semibold text-[var(--success)]">Demo 2: See Our Solution (Protected)</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Same surge—Compliance waits politely while VIPs stay fast.</div>
+          </button>
+          <button id="demo-fefo" class="text-left p-2.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition cursor-pointer space-y-0.5">
+            <div class="text-xs font-semibold text-[var(--primary)]">Demo 3: Smart Voucher Spending (FEFO)</div>
+            <div class="text-xs text-[var(--muted-foreground)]">See how unused credits refund to the longer-life plan first.</div>
+          </button>
+        </div>
+        <div id="exec-narration" class="text-xs px-3 py-2 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] leading-relaxed">
+          <strong>Tip:</strong> Click any of the 3 guided demos above, or explore the two tabs below using the sliders.
+        </div>
+      </div>
+    </section>
+
     <!-- Tab Bar -->
     <nav class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1" role="tablist">
       <button id="tab-shaper" role="tab" aria-selected="true"
         class="text-xs font-semibold px-3.5 py-2 rounded-md transition cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">
-        Control Plane A: Traffic Shaper &amp; P2 Spike Lab
+        1. VIP Speed Protection (Traffic Shaper)
       </button>
       <button id="tab-fefo" role="tab" aria-selected="false"
         class="text-xs font-semibold px-3.5 py-2 rounded-md transition cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--foreground)]">
-        Control Plane B: FEFO Credit Ledger Lab
+        2. Smart Credit Spending (FEFO Ledger)
       </button>
     </nav>
 
     <!-- ==================== TAB 1: TRAFFIC SHAPER ==================== -->
     <section id="panel-shaper" class="space-y-4">
 
+      <!-- Plain-English Analogy Box -->
+      <details class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 text-xs">
+        <summary class="font-semibold text-[var(--foreground)] cursor-pointer select-none">
+          How does VIP Speed Protection work? (Click for the Highway Analogy)
+        </summary>
+        <div class="mt-2 pt-2 border-t border-[var(--card-border)] grid grid-cols-1 md:grid-cols-3 gap-3 text-[var(--muted-foreground)] leading-relaxed">
+          <div>
+            <strong class="text-[var(--foreground)]">1. Separate Waiting Room for Bulk Jobs</strong><br/>
+            Compliance PDF scanning (P2) enters an async waiting room instead of crowding the live lane used by Wealth Advisors (P0) and Retail Support (P1).
+          </div>
+          <div>
+            <strong class="text-[var(--foreground)]">2. Express Lane Headroom (70% / 90% Rules)</strong><br/>
+            When traffic is light (e.g., overnight), Compliance borrows idle capacity up to 70%. The instant live traffic rises above 70%, Compliance pauses automatically so Wealth Advisors always have an open lane.
+          </div>
+          <div>
+            <strong class="text-[var(--foreground)]">3. Automatic Cruise Control (AIMD)</strong><br/>
+            If Advisor response time creeps above 0.5 seconds, the gateway instantly cuts Compliance speed in half—recovering speed within 1 second.
+          </div>
+        </div>
+      </details>
+
       <!-- Mode Switch + Scenario Triggers -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">Gateway Mode:</span>
+            <span class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">Protection Mode:</span>
             <div class="inline-flex rounded-md border border-[var(--border)] overflow-hidden">
               <button id="mode-protected" class="text-xs font-semibold px-3 py-1.5 cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)] transition">
-                Protected (Watermarks + AIMD)
+                Protected (Express Lane ON)
               </button>
               <button id="mode-naive" class="text-xs font-semibold px-3 py-1.5 cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">
-                Naive (60s Shared Window)
+                Unprotected (Naive Shared Pool)
               </button>
             </div>
           </div>
 
           <div class="flex items-center gap-2 flex-wrap">
             <button id="btn-p2-spike" class="text-xs font-semibold px-3 py-1.5 rounded-md bg-[var(--warning)] text-[var(--background)] hover:opacity-90 transition cursor-pointer">
-              Trigger P2 Batch Spike (12s)
+              Simulate Compliance Bulk Upload (12s)
             </button>
             <button id="btn-p0-surge" class="text-xs font-semibold px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 transition cursor-pointer">
-              Trigger P0 Wealth Surge (8s)
+              Simulate VIP Market-Open Surge (8s)
             </button>
           </div>
         </div>
@@ -114,7 +171,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-[var(--card-border)]">
           <label class="space-y-1 block">
             <div class="flex justify-between text-xs">
-              <span class="font-medium text-[var(--foreground)]">P0 Wealth (Interactive)</span>
+              <span class="font-medium text-[var(--foreground)]">P0 Wealth — VIP Advisors (Express)</span>
               <span id="val-p0" class="font-mono tabular-nums text-[var(--muted-foreground)]">4,000 tok/s</span>
             </div>
             <input id="slider-p0" type="range" min="1000" max="12000" step="500" value="4000" class="w-full accent-[var(--chart-1)] cursor-pointer" />
@@ -122,7 +179,7 @@
 
           <label class="space-y-1 block">
             <div class="flex justify-between text-xs">
-              <span class="font-medium text-[var(--foreground)]">P1 Retail (Interactive)</span>
+              <span class="font-medium text-[var(--foreground)]">P1 Retail — Customer Chat (Standard)</span>
               <span id="val-p1" class="font-mono tabular-nums text-[var(--muted-foreground)]">5,000 tok/s</span>
             </div>
             <input id="slider-p1" type="range" min="1000" max="12000" step="500" value="5000" class="w-full accent-[var(--chart-2)] cursor-pointer" />
@@ -130,42 +187,42 @@
 
           <label class="space-y-1 block">
             <div class="flex justify-between text-xs">
-              <span class="font-medium text-[var(--foreground)]">P2 Compliance (Batch Arrival)</span>
+              <span class="font-medium text-[var(--foreground)]">P2 Compliance — Bulk PDFs (Background)</span>
               <span id="val-p2" class="font-mono tabular-nums text-[var(--muted-foreground)]">3,000 tok/s</span>
             </div>
             <input id="slider-p2" type="range" min="0" max="22000" step="1000" value="3000" class="w-full accent-[var(--chart-3)] cursor-pointer" />
           </label>
         </div>
 
-        <div id="mode-callout" class="text-xs px-3 py-2 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">
-          <strong>Protected Mode:</strong> Sub-minute 1s bucket (20k tok/s), P2 buffered in async queue &amp; paused above 70% load, P1 shed above 90%, AIMD halves P2 cap if P0 TTFT &gt; 500ms.
+        <div id="mode-callout" class="text-xs px-3 py-2 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] leading-relaxed">
+          <strong>Protected Mode ON:</strong> Compliance batch jobs sit in a safe waiting room whenever total usage exceeds 70%. Wealth Advisors always have an instant express lane.
         </div>
       </div>
 
       <!-- KPI Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3">
-          <div class="text-xs text-[var(--muted-foreground)]">P0 TTFT p99 (SLO &lt; 800ms)</div>
+          <div class="text-xs text-[var(--muted-foreground)]">VIP Advisor Wait Time (Target &lt; 800ms)</div>
           <div id="kpi-ttft" class="text-xl font-bold font-mono tabular-nums mt-1 text-[var(--success)]">285 ms</div>
-          <div id="kpi-ttft-sub" class="text-xs text-[var(--muted-foreground)] mt-0.5">Within SLO</div>
+          <div id="kpi-ttft-sub" class="text-xs text-[var(--muted-foreground)] mt-0.5">Fast &amp; responsive</div>
         </div>
 
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3">
-          <div class="text-xs text-[var(--muted-foreground)]">Pool TPM Load (Ceiling 20k/s)</div>
+          <div class="text-xs text-[var(--muted-foreground)]">AI Engine Capacity Used (Max 20k/s)</div>
           <div id="kpi-tpm" class="text-xl font-bold font-mono tabular-nums mt-1 text-[var(--foreground)]">60%</div>
           <div id="kpi-tpm-sub" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] mt-0.5">12,000 / 20,000 tok/s</div>
         </div>
 
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3">
-          <div class="text-xs text-[var(--muted-foreground)]">P2 Async Queue Depth</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Compliance Waiting Room (Queue)</div>
           <div id="kpi-queue" class="text-xl font-bold font-mono tabular-nums mt-1 text-[var(--foreground)]">0 tok</div>
-          <div id="kpi-queue-sub" class="text-xs text-[var(--muted-foreground)] mt-0.5">Draining smoothly</div>
+          <div id="kpi-queue-sub" class="text-xs text-[var(--muted-foreground)] mt-0.5">Processing smoothly</div>
         </div>
 
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3">
-          <div class="text-xs text-[var(--muted-foreground)]">AIMD P2 Cap / Sheds</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Auto-Throttle Cap / Rejected Calls</div>
           <div id="kpi-aimd" class="text-xl font-bold font-mono tabular-nums mt-1 text-[var(--foreground)]">70%</div>
-          <div id="kpi-sheds" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] mt-0.5">P0 429s: 0 | P1 429s: 0</div>
+          <div id="kpi-sheds" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] mt-0.5">VIP Errors: 0 | Retail Errors: 0</div>
         </div>
       </div>
 
@@ -173,11 +230,14 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-2">
           <div class="flex items-center justify-between flex-wrap gap-2">
-            <h2 class="text-sm font-semibold text-[var(--foreground)]">Admitted Token Throughput (tok/s)</h2>
+            <div>
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">AI Engine Load by Business Unit (tok/s)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Yellow line = Compliance pauses here so VIPs never wait.</p>
+            </div>
             <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
-              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:var(--chart-1)"></span>P0</span>
-              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:var(--chart-2)"></span>P1</span>
-              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:var(--chart-3)"></span>P2</span>
+              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:var(--chart-1)"></span>P0 VIP</span>
+              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:var(--chart-2)"></span>P1 Retail</span>
+              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:var(--chart-3)"></span>P2 Batch</span>
             </div>
           </div>
           <div class="w-full h-56 relative">
@@ -187,10 +247,13 @@
 
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-2">
           <div class="flex items-center justify-between flex-wrap gap-2">
-            <h2 class="text-sm font-semibold text-[var(--foreground)]">P0 Wealth Advisory TTFT p99 (ms)</h2>
+            <div>
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">VIP Wealth Advisor Response Speed (ms)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Must stay below the red 800ms target line at all times.</p>
+            </div>
             <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
-              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-0.5" style="background:var(--error)"></span>800ms SLO</span>
-              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:var(--chart-1)"></span>P0 TTFT</span>
+              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-0.5" style="background:var(--error)"></span>800ms Target</span>
+              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:var(--chart-1)"></span>VIP Speed</span>
             </div>
           </div>
           <div class="w-full h-56 relative">
@@ -201,8 +264,8 @@
 
       <!-- Naive Window Status Bar (visible only in Naive Mode) -->
       <div id="naive-window-bar" class="hidden bg-[var(--card)] border border-[var(--error)] rounded-lg p-3 space-y-1.5">
-        <div class="flex justify-between text-xs">
-          <span class="font-semibold text-[var(--error)]">Naive 60-Second Global TPM Bucket Remaining</span>
+        <div class="flex justify-between text-xs flex-wrap gap-2">
+          <span class="font-semibold text-[var(--error)]">Unprotected 1-Minute Quota Left (When this hits 0, even VIP Advisors get blocked!)</span>
           <span id="naive-bucket-text" class="font-mono tabular-nums text-[var(--foreground)]">1,200,000 / 1,200,000 tok (resets in 60s)</span>
         </div>
         <div class="w-full h-2.5 rounded-full bg-[var(--secondary)] overflow-hidden">
@@ -214,14 +277,35 @@
     <!-- ==================== TAB 2: FEFO CREDIT LEDGER ==================== -->
     <section id="panel-fefo" class="hidden space-y-4">
 
+      <!-- Plain-English Analogy Box -->
+      <details class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 text-xs" open>
+        <summary class="font-semibold text-[var(--foreground)] cursor-pointer select-none">
+          How does Smart Credit Spending (FEFO) work? (The Hotel Deposit + Milk Carton Rule)
+        </summary>
+        <div class="mt-2 pt-2 border-t border-[var(--card-border)] grid grid-cols-1 md:grid-cols-3 gap-3 text-[var(--muted-foreground)] leading-relaxed">
+          <div>
+            <strong class="text-[var(--foreground)]">1. Use Soonest-Expiring Vouchers First</strong><br/>
+            Like selling milk that expires tomorrow before next month's carton, every AI request automatically draws from the <strong>earliest-expiring credit grant first</strong> (Promo → Monthly → Annual).
+          </div>
+          <div>
+            <strong class="text-[var(--foreground)]">2. Smart Hotel Deposit Refund (Reverse-FEFO)</strong><br/>
+            Because AI reply length isn't known upfront, we place a temporary "deposit hold." When the reply finishes shorter than expected, we refund the unused deposit to the <strong>longer-life Monthly plan first</strong>—keeping the expiring Promo voucher used up!
+          </div>
+          <div>
+            <strong class="text-[var(--foreground)]">3. Audit-Ready Financial Ledger</strong><br/>
+            If a voucher expires mid-request, what was already used is honored, while any unused refund is cleanly recorded as <strong>EXPIRED</strong> (never resurrected)—so Finance's books balance to the exact token.
+          </div>
+        </div>
+      </details>
+
       <!-- Invariant Banner -->
       <div id="fefo-invariant" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-4 py-2.5 rounded-lg border border-[var(--success)] bg-[var(--card)] text-xs">
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-[var(--success)]"></span>
-          <span class="font-semibold text-[var(--foreground)]">Zero-Drift Accounting Invariant:</span>
-          <span class="font-mono text-[var(--muted-foreground)]">Initial == Settled + Reserved + Remaining + Expired</span>
+          <span class="font-semibold text-[var(--foreground)]">Financial Audit Check (Zero Drift):</span>
+          <span class="font-mono text-[var(--muted-foreground)]">Total Granted == Spent + Held + Available + Expired</span>
         </div>
-        <span id="fefo-invariant-val" class="font-mono font-semibold text-[var(--success)] tabular-nums">DRIFT: 0 tok (PASS)</span>
+        <span id="fefo-invariant-val" class="font-mono font-semibold text-[var(--success)] tabular-nums">DRIFT: 0 tok (AUDIT PASS)</span>
       </div>
 
       <!-- Controls Card -->
@@ -229,16 +313,16 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label class="space-y-1 block">
             <div class="flex justify-between text-xs">
-              <span class="font-medium text-[var(--foreground)]">Reserve Amount (prompt + max_tokens)</span>
-              <span id="val-resv" class="font-mono tabular-nums text-[var(--muted-foreground)]">8,000 tok</span>
+              <span class="font-medium text-[var(--foreground)]">Step 1: Deposit Hold Size (Estimated Max Tokens)</span>
+              <span id="val-resv" class="font-mono tabular-nums text-[var(--muted-foreground)]">15,000 tok</span>
             </div>
-            <input id="slider-resv" type="range" min="1000" max="25000" step="1000" value="8000" class="w-full accent-[var(--primary)] cursor-pointer" />
+            <input id="slider-resv" type="range" min="1000" max="25000" step="1000" value="15000" class="w-full accent-[var(--primary)] cursor-pointer" />
           </label>
 
           <label class="space-y-1 block">
             <div class="flex justify-between text-xs">
-              <span class="font-medium text-[var(--foreground)]">Actual Usage % on Settle (triggers Reverse-FEFO refund)</span>
-              <span id="val-actual-pct" class="font-mono tabular-nums text-[var(--muted-foreground)]">60% (4,800 tok)</span>
+              <span class="font-medium text-[var(--foreground)]">Step 2: Actual Tokens Used (Rest is Refunded)</span>
+              <span id="val-actual-pct" class="font-mono tabular-nums text-[var(--muted-foreground)]">60% (9,000 tok)</span>
             </div>
             <input id="slider-actual-pct" type="range" min="20" max="100" step="5" value="60" class="w-full accent-[var(--chart-2)] cursor-pointer" />
           </label>
@@ -246,24 +330,24 @@
 
         <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--card-border)]">
           <button id="btn-fefo-reserve" class="text-xs font-semibold px-3 py-1.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
-            1. Reserve (Forward FEFO)
+            1. Hold Deposit (Soonest-Expiring First)
           </button>
           <button id="btn-fefo-settle" class="text-xs font-semibold px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 transition cursor-pointer disabled:opacity-40" disabled>
-            2. Settle Oldest In-Flight (Reverse-FEFO Refund)
+            2. Finalize &amp; Refund Unused (Longest-Life First)
           </button>
           <button id="btn-fefo-midflight" class="text-xs font-semibold px-3 py-1.5 rounded-md bg-[var(--warning)] text-[var(--background)] hover:opacity-90 transition cursor-pointer">
-            Demo: Mid-Flight Grant Expiry
+            Demo: Voucher Expires Mid-Request
           </button>
           <button id="btn-fefo-add-promo" class="text-xs font-medium px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition cursor-pointer">
-            + Add Promo Grant (8k, 25s)
+            + Add Flash Voucher (8k, 25s)
           </button>
           <button id="btn-fefo-reset" class="text-xs font-medium px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition cursor-pointer ml-auto">
-            Reset Grants
+            Reset Credits
           </button>
         </div>
 
-        <div id="fefo-feedback" class="text-xs px-3 py-2 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">
-          Click <strong>1. Reserve</strong> to split a request across earliest-expiring grants first, then <strong>2. Settle</strong> to see unused tokens refunded in <strong>reverse FEFO order</strong> (latest-expiring grant refunded first).
+        <div id="fefo-feedback" class="text-xs px-3 py-2 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] leading-relaxed">
+          <strong>Try it:</strong> Click <strong>1. Hold Deposit</strong> (15,000 tokens will span G1 Promo + G2 Monthly), then click <strong>2. Finalize &amp; Refund</strong> to watch the unused 6,000 tokens return to <strong>G2 Monthly</strong> so <strong>G1 Promo</strong> isn't wasted!
         </div>
       </div>
 
@@ -271,11 +355,14 @@
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
-            <h2 class="text-sm font-semibold text-[var(--foreground)]">Active Credit Grants (Ordered by expires_at ASC)</h2>
+            <div>
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">Customer Credit Buckets (Spent Top-to-Bottom)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Sorted automatically from soonest-expiring to longest-life.</p>
+            </div>
             <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
-              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:var(--chart-1)"></span>Settled</span>
-              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:var(--warning)"></span>Reserved</span>
-              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:var(--success)"></span>Remaining</span>
+              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:var(--chart-1)"></span>Spent</span>
+              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:var(--warning)"></span>Held</span>
+              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:var(--success)"></span>Available</span>
               <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:var(--error)"></span>Expired</span>
             </div>
           </div>
@@ -284,11 +371,11 @@
 
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-semibold text-[var(--foreground)]">In-Flight Reservations</h2>
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">Active Deposit Holds</h2>
             <span id="inflight-count" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">0 open</span>
           </div>
           <div id="inflight-container" class="space-y-2 text-xs text-[var(--muted-foreground)]">
-            No open reservations.
+            No active holds.
           </div>
         </div>
       </div>
@@ -296,8 +383,8 @@
       <!-- Append-Only Audit Ledger -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-2">
         <div class="flex items-center justify-between flex-wrap gap-2">
-          <h2 class="text-sm font-semibold text-[var(--foreground)]">Append-Only Financial Audit Ledger (ledger_entries)</h2>
-          <span class="text-xs text-[var(--muted-foreground)]">Newest entries first • Idempotent by (request_id, grant_id, event_type)</span>
+          <h2 class="text-sm font-semibold text-[var(--foreground)]">Permanent Financial Audit Log (ledger_entries)</h2>
+          <span class="text-xs text-[var(--muted-foreground)]">Immutable record for Finance &amp; HK compliance reconciliation</span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
@@ -305,10 +392,10 @@
               <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
                 <th class="py-2 pr-3 font-medium">Time</th>
                 <th class="py-2 pr-3 font-medium">Request ID</th>
-                <th class="py-2 pr-3 font-medium">Grant</th>
-                <th class="py-2 pr-3 font-medium">Event</th>
-                <th class="py-2 pr-3 font-medium text-right">Delta Tokens</th>
-                <th class="py-2 font-medium">Accounting Note</th>
+                <th class="py-2 pr-3 font-medium">Credit Bucket</th>
+                <th class="py-2 pr-3 font-medium">Action</th>
+                <th class="py-2 pr-3 font-medium text-right">Tokens</th>
+                <th class="py-2 font-medium">Plain-English Explanation</th>
               </tr>
             </thead>
             <tbody id="ledger-tbody" class="divide-y divide-[var(--card-border)] font-mono"></tbody>
@@ -326,15 +413,15 @@
     let activeTab = 'shaper';
 
     // ==================== TAB 1: TRAFFIC SHAPER STATE ====================
-    const POOL_TPS_MAX = 20000;        // 1,200,000 TPM / 60s
-    const NAIVE_WINDOW_MAX = 1200000;  // 60s fixed window
-    const HISTORY_LEN = 60;            // 60 ticks (30s at 500ms or 60s at 1s -> we tick every 500ms = 30s visible, labeled in seconds)
+    const POOL_TPS_MAX = 20000;
+    const NAIVE_WINDOW_MAX = 1200000;
+    const HISTORY_LEN = 60;
 
     let shaperState = {};
 
     function resetShaper() {
       shaperState = {
-        mode: 'protected', // 'protected' | 'naive'
+        mode: 'protected',
         p0Rate: Number(document.getElementById('slider-p0').value),
         p1Rate: Number(document.getElementById('slider-p1').value),
         p2Rate: Number(document.getElementById('slider-p2').value),
@@ -364,18 +451,18 @@
       if (isProt) {
         btnProt.className = 'text-xs font-semibold px-3 py-1.5 cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)] transition';
         btnNaive.className = 'text-xs font-semibold px-3 py-1.5 cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition';
-        callout.innerHTML = '<strong>Protected Mode:</strong> Sub-minute 1s bucket (20k tok/s), P2 buffered in async queue &amp; paused above 70% load, P1 shed above 90%, AIMD halves P2 cap if P0 TTFT &gt; 500ms.';
+        callout.innerHTML = '<strong>Protected Mode ON:</strong> Compliance batch jobs sit in a safe waiting room whenever total usage exceeds 70%. Wealth Advisors always have an instant express lane.';
         naiveBar.classList.add('hidden');
       } else {
         btnNaive.className = 'text-xs font-semibold px-3 py-1.5 cursor-pointer bg-[var(--error)] text-[var(--background)] transition';
         btnProt.className = 'text-xs font-semibold px-3 py-1.5 cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition';
-        callout.innerHTML = '<strong>Naive 60s Mode:</strong> All tiers share one synchronous pool and a 1.2M/min window. Trigger a P2 spike to watch P0 TTFT explode and hit the Second-0 TPM cliff!';
+        callout.innerHTML = '<strong>Unprotected Mode (Before Our Design):</strong> All three teams crowd the same lane and 1-minute quota. A Compliance batch upload will slow down VIP Advisors and eventually trigger errors for everyone.';
         naiveBar.classList.remove('hidden');
       }
     }
 
     function tickShaper() {
-      const dt = 0.5; // 500ms tick
+      const dt = 0.5;
       const jitter = () => 0.92 + Math.random() * 0.16;
 
       let p0Demand = shaperState.p0Rate * jitter();
@@ -391,44 +478,37 @@
         shaperState.p2SpikeTicks--;
       }
 
-      // Update spike button labels
       const btnP2 = document.getElementById('btn-p2-spike');
       btnP2.textContent = shaperState.p2SpikeTicks > 0
-        ? `P2 Spike Active (${Math.ceil(shaperState.p2SpikeTicks * dt)}s)`
-        : 'Trigger P2 Batch Spike (12s)';
+        ? `Compliance Surge Active (${Math.ceil(shaperState.p2SpikeTicks * dt)}s)`
+        : 'Simulate Compliance Bulk Upload (12s)';
 
       const btnP0 = document.getElementById('btn-p0-surge');
       btnP0.textContent = shaperState.p0SurgeTicks > 0
-        ? `P0 Surge Active (${Math.ceil(shaperState.p0SurgeTicks * dt)}s)`
-        : 'Trigger P0 Wealth Surge (8s)';
+        ? `VIP Surge Active (${Math.ceil(shaperState.p0SurgeTicks * dt)}s)`
+        : 'Simulate VIP Market-Open Surge (8s)';
 
       let p0Admit = 0, p1Admit = 0, p2Admit = 0, ttft = 220;
 
       if (shaperState.mode === 'protected') {
-        // P2 enters durable async queue first
         shaperState.p2Queue += p2Demand * dt;
 
-        // 1. Admit P0 up to 100% pool ceiling
         p0Admit = Math.min(p0Demand, POOL_TPS_MAX);
         if (p0Demand > POOL_TPS_MAX) shaperState.p0Sheds += Math.ceil((p0Demand - POOL_TPS_MAX) / 1000);
 
-        // 2. Admit P1 up to 90% watermark (18k tok/s)
         const p1Cap = Math.max(0, POOL_TPS_MAX * 0.90 - p0Admit);
         p1Admit = Math.min(p1Demand, p1Cap);
         if (p1Demand > p1Cap) shaperState.p1Sheds += Math.ceil((p1Demand - p1Cap) / 1000);
 
-        // 3. P2 Batch Pacer drains up to min(AIMD cap, 70% watermark headroom)
         const effectiveP2Watermark = (shaperState.aimdCapPct / 100) * POOL_TPS_MAX;
         const p2Headroom = Math.max(0, effectiveP2Watermark - (p0Admit + p1Admit));
         const p2DrainTokens = Math.min(shaperState.p2Queue, p2Headroom * dt);
         shaperState.p2Queue = Math.max(0, shaperState.p2Queue - p2DrainTokens);
         p2Admit = p2DrainTokens / dt;
 
-        // Calculate P0 TTFT based on protected utilization + minor noise
         const util = (p0Admit + p1Admit + p2Admit) / POOL_TPS_MAX;
         ttft = Math.round(200 + Math.pow(util, 2.2) * 320 + Math.random() * 45);
 
-        // AIMD Controller loop
         if (shaperState.aimdCooldown > 0) {
           shaperState.aimdCooldown--;
         } else if (ttft >= 750) {
@@ -440,7 +520,6 @@
           shaperState.aimdCapPct = Math.min(70, shaperState.aimdCapPct + 3);
         }
       } else {
-        // NAIVE 60s SHARED WINDOW MODE
         shaperState.p2Queue = 0;
         shaperState.naiveWindowAgeSec += dt;
         if (shaperState.naiveWindowAgeSec >= 60) {
@@ -453,17 +532,14 @@
 
         if (shaperState.naiveBucket >= neededTokens) {
           shaperState.naiveBucket -= neededTokens;
-          // No pacing: everything hits GPU simultaneously!
           p0Admit = p0Demand;
           p1Admit = p1Demand;
           p2Admit = p2Demand;
           const overload = totalDemand / POOL_TPS_MAX;
-          // Prefill HoL blocking explodes TTFT when totalDemand > POOL_TPS_MAX
           ttft = overload <= 0.85
             ? Math.round(220 + overload * 350 + Math.random() * 50)
             : Math.round(520 + Math.pow(overload - 0.8, 1.8) * 2600 + Math.random() * 180);
         } else {
-          // 60s TPM cliff hit! Upstream 429s everyone including P0!
           const ratio = Math.max(0, shaperState.naiveBucket / Math.max(1, neededTokens));
           shaperState.naiveBucket = 0;
           p0Admit = p0Demand * ratio;
@@ -474,7 +550,6 @@
           ttft = Math.round(2400 + Math.random() * 600);
         }
 
-        // Update naive window bar
         const pctLeft = Math.max(0, Math.min(100, (shaperState.naiveBucket / NAIVE_WINDOW_MAX) * 100));
         document.getElementById('naive-bucket-fill').style.width = `${pctLeft}%`;
         document.getElementById('naive-bucket-text').textContent =
@@ -497,13 +572,13 @@
       elTtft.textContent = `${ttft.toLocaleString()} ms`;
       if (ttft < 500) {
         elTtft.className = 'text-xl font-bold font-mono tabular-nums mt-1 text-[var(--success)]';
-        elTtftSub.textContent = 'Healthy (Within 800ms SLO)';
+        elTtftSub.textContent = 'Fast & responsive (Under 0.8s)';
       } else if (ttft < 800) {
         elTtft.className = 'text-xl font-bold font-mono tabular-nums mt-1 text-[var(--warning)]';
-        elTtftSub.textContent = 'Elevated — AIMD throttling P2';
+        elTtftSub.textContent = 'Busy — auto-throttling Compliance';
       } else {
         elTtft.className = 'text-xl font-bold font-mono tabular-nums mt-1 text-[var(--error)]';
-        elTtftSub.textContent = 'SLO BREACH (> 800ms)!';
+        elTtftSub.textContent = 'SLOW! VIP clients impacted';
       }
 
       document.getElementById('kpi-tpm').textContent = `${pct}%`;
@@ -511,14 +586,14 @@
 
       document.getElementById('kpi-queue').textContent = `${Math.round(shaperState.p2Queue).toLocaleString()} tok`;
       document.getElementById('kpi-queue-sub').textContent = shaperState.mode === 'naive'
-        ? 'No async buffer (sync clash)'
-        : (shaperState.p2Queue > 5000 ? 'Buffering P2 safely' : 'Draining smoothly');
+        ? 'No waiting room (crowding VIPs)'
+        : (shaperState.p2Queue > 5000 ? 'Holding bulk PDFs safely' : 'Processing smoothly');
 
       const elAimd = document.getElementById('kpi-aimd');
       elAimd.textContent = shaperState.mode === 'naive'
         ? 'OFF'
         : (shaperState.aimdCapPct === 0 ? 'PAUSED' : `${shaperState.aimdCapPct}%`);
-      document.getElementById('kpi-sheds').textContent = `P0 429s: ${shaperState.p0Sheds} | P1 429s: ${shaperState.p1Sheds}`;
+      document.getElementById('kpi-sheds').textContent = `VIP Errors: ${shaperState.p0Sheds} | Retail Errors: ${shaperState.p1Sheds}`;
     }
 
     function getThemeVars() {
@@ -566,7 +641,6 @@
       const ch = h - pad.top - pad.bottom;
       const maxY = 26000;
 
-      // Grid lines
       ctx.strokeStyle = t.border;
       ctx.fillStyle = t.muted;
       ctx.font = '12px ui-monospace, SFMono-Regular, monospace';
@@ -580,7 +654,6 @@
         ctx.fillText(`${val / 1000}k`, 6, y + 4);
       });
 
-      // Stacked bars
       const data = shaperState.history;
       const bw = cw / HISTORY_LEN;
       data.forEach((d, i) => {
@@ -602,7 +675,6 @@
         ctx.fillRect(x + 0.5, y - h2, Math.max(1, bw - 1), h2);
       });
 
-      // Watermark lines (70% P2 pause, 100% Ceiling)
       const drawLine = (val, color, label) => {
         const y = pad.top + ch - (val / maxY) * ch;
         ctx.save();
@@ -617,8 +689,8 @@
         ctx.fillText(label, pad.left + 6, y - 4);
         ctx.restore();
       };
-      drawLine(POOL_TPS_MAX * 0.7, t.warn, '70% P2 Watermark');
-      drawLine(POOL_TPS_MAX, t.err, '100% TPM Ceiling (20k/s)');
+      drawLine(POOL_TPS_MAX * 0.7, t.warn, '70% Compliance Pause Line');
+      drawLine(POOL_TPS_MAX, t.err, '100% Engine Speed Limit (20k/s)');
     }
 
     function drawTtftChart(t) {
@@ -644,7 +716,6 @@
         ctx.fillText(`${val}`, 6, y + 4);
       });
 
-      // 800ms SLO line
       const ySlo = pad.top + ch - (800 / maxY) * ch;
       ctx.save();
       ctx.strokeStyle = t.err;
@@ -655,10 +726,9 @@
       ctx.lineTo(w - pad.right, ySlo);
       ctx.stroke();
       ctx.fillStyle = t.err;
-      ctx.fillText('800ms P0 SLO', pad.left + 6, ySlo - 4);
+      ctx.fillText('800ms VIP Target Limit', pad.left + 6, ySlo - 4);
       ctx.restore();
 
-      // TTFT Line
       ctx.save();
       ctx.strokeStyle = t.c1;
       ctx.lineWidth = 2.2;
@@ -679,8 +749,7 @@
     let grantCounter = 4;
 
     function nowLabel() {
-      const d = new Date();
-      return d.toTimeString().slice(0, 8);
+      return new Date().toTimeString().slice(0, 8);
     }
 
     function resetFefo() {
@@ -688,17 +757,17 @@
       grantCounter = 4;
       fefoState = {
         grants: [
-          { id: 'G1', label: 'Promo Credit', initial: 12000, remaining: 12000, reserved: 0, settled: 0, expired: 0, ttlSec: 30, isExpired: false },
-          { id: 'G2', label: 'Monthly Plan', initial: 50000, remaining: 50000, reserved: 0, settled: 0, expired: 0, ttlSec: 120, isExpired: false },
-          { id: 'G3', label: 'Annual Rollover', initial: 100000, remaining: 100000, reserved: 0, settled: 0, expired: 0, ttlSec: 300, isExpired: false }
+          { id: 'G1', label: 'Promo Voucher (Soonest-Expiring)', initial: 12000, remaining: 12000, reserved: 0, settled: 0, expired: 0, ttlSec: 40, isExpired: false },
+          { id: 'G2', label: 'Monthly Subscription Plan', initial: 50000, remaining: 50000, reserved: 0, settled: 0, expired: 0, ttlSec: 120, isExpired: false },
+          { id: 'G3', label: 'Annual Rollover Reserve', initial: 100000, remaining: 100000, reserved: 0, settled: 0, expired: 0, ttlSec: 300, isExpired: false }
         ],
-        inFlight: [], // { reqId, totalReserved, slices: [{ grantId, amount }], actualPct }
+        inFlight: [],
         ledger: []
       };
       fefoState.grants.forEach(g => {
         fefoState.ledger.unshift({
           time: nowLabel(), reqId: 'INIT', grantId: g.id, event: 'GRANT',
-          delta: `+${g.initial.toLocaleString()}`, note: `Initial ${g.label} (expires in ${g.ttlSec}s)`
+          delta: `+${g.initial.toLocaleString()}`, note: `Issued ${g.label} (valid for ${g.ttlSec}s)`
         });
       });
       renderFefo();
@@ -718,7 +787,7 @@
 
       const fb = document.getElementById('fefo-feedback');
       if (totalAvail < amount) {
-        fb.innerHTML = `<strong class="text-[var(--error)]">402 Insufficient Credits:</strong> Requested ${amount.toLocaleString()} tok, but only ${totalAvail.toLocaleString()} active tokens available. Atomic abort (0 deducted).`;
+        fb.innerHTML = `<strong class="text-[var(--error)]">Insufficient Credits:</strong> Requested ${amount.toLocaleString()} tokens, but only ${totalAvail.toLocaleString()} available. Request safely declined with zero partial deduction.`;
         return null;
       }
 
@@ -736,7 +805,7 @@
 
         fefoState.ledger.unshift({
           time: nowLabel(), reqId, grantId: g.id, event: 'RESERVE',
-          delta: `-${take.toLocaleString()}`, note: `Forward-FEFO hold (TTL ${Math.ceil(g.ttlSec)}s)`
+          delta: `-${take.toLocaleString()}`, note: `Temporary deposit hold on soonest-expiring bucket (${Math.ceil(g.ttlSec)}s left)`
         });
       }
 
@@ -745,7 +814,7 @@
       fefoState.inFlight.push(resv);
 
       const sliceText = slices.map(s => `${s.grantId}: ${s.amount.toLocaleString()}`).join(' + ');
-      fb.innerHTML = `<strong>Reserved ${amount.toLocaleString()} tok (${reqId}):</strong> Forward-FEFO split → <code>${sliceText}</code>. Click <strong>2. Settle</strong> to reconcile actual usage.`;
+      fb.innerHTML = `<strong>Deposit Held (${reqId}):</strong> Held <code>${amount.toLocaleString()}</code> tokens starting with soonest-expiring credits (<code>${sliceText}</code>). Click <strong>2. Finalize &amp; Refund</strong> to complete the request.`;
       renderFefo();
       return resv;
     }
@@ -763,7 +832,6 @@
 
       const notes = [];
 
-      // Walk slices in REVERSE FEFO order (latest-expiring refunded first!)
       for (let i = resv.slices.length - 1; i >= 0; i--) {
         const s = resv.slices[i];
         const g = fefoState.grants.find(x => x.id === s.grantId);
@@ -777,27 +845,26 @@
         if (settledHere > 0) {
           fefoState.ledger.unshift({
             time: nowLabel(), reqId: resv.reqId, grantId: g.id, event: 'SETTLE',
-            delta: `0 (finalized ${settledHere.toLocaleString()})`,
-            note: g.isExpired ? 'Honored mid-flight consumption (admitted before expiry)' : 'Finalized actual token usage'
+            delta: `finalized ${settledHere.toLocaleString()}`,
+            note: g.isExpired ? 'Honored tokens used before voucher expired' : 'Confirmed actual tokens consumed'
           });
         }
 
         if (refundHere > 0) {
           if (g.isExpired) {
-            // MID-FLIGHT EXPIRY: Do NOT resurrect expired credits; lapse them!
             g.expired += refundHere;
             fefoState.ledger.unshift({
               time: nowLabel(), reqId: resv.reqId, grantId: g.id, event: 'EXPIRE',
               delta: `-${refundHere.toLocaleString()} (lapsed)`,
-              note: 'Mid-flight expiry: unused refund lapsed instead of resurrected'
+              note: 'Voucher expired mid-request — unused hold cleanly written off'
             });
-            notes.push(`${g.id} lapsed ${refundHere.toLocaleString()} (expired mid-flight)`);
+            notes.push(`${g.id} wrote off ${refundHere.toLocaleString()} expired tokens`);
           } else {
             g.remaining += refundHere;
             fefoState.ledger.unshift({
               time: nowLabel(), reqId: resv.reqId, grantId: g.id, event: 'RELEASE',
               delta: `+${refundHere.toLocaleString()}`,
-              note: 'Reverse-FEFO refund (latest-expiring grant refunded first)'
+              note: 'Smart refund: returned unused hold to longer-life bucket first!'
             });
             notes.push(`${g.id} refunded +${refundHere.toLocaleString()}`);
           }
@@ -805,7 +872,7 @@
       }
 
       const fb = document.getElementById('fefo-feedback');
-      fb.innerHTML = `<strong>Settled ${resv.reqId}:</strong> Actual usage = <code>${actualCost.toLocaleString()}</code> / <code>${resv.totalReserved.toLocaleString()}</code> tok. ${notes.length ? notes.join(' • ') : 'Full reservation consumed.'}`;
+      fb.innerHTML = `<strong>Finalized (${resv.reqId}):</strong> Actually used <code>${actualCost.toLocaleString()}</code> of <code>${resv.totalReserved.toLocaleString()}</code> held. ${notes.length ? notes.join(' • ') : 'Full hold consumed.'}`;
       renderFefo();
     }
 
@@ -822,8 +889,8 @@
               g.expired += lapsed;
               g.remaining = 0;
               fefoState.ledger.unshift({
-                time: nowLabel(), reqId: 'REAPER', grantId: g.id, event: 'EXPIRE',
-                delta: `-${lapsed.toLocaleString()}`, note: 'Grant reached expires_at UTC boundary'
+                time: nowLabel(), reqId: 'AUTO', grantId: g.id, event: 'EXPIRE',
+                delta: `-${lapsed.toLocaleString()}`, note: 'Credit bucket reached expiration date'
               });
             }
           }
@@ -836,7 +903,6 @@
     function renderFefo() {
       sortGrantsFEFO();
 
-      // 1. Render Grant Cards
       const gc = document.getElementById('grants-container');
       gc.innerHTML = fefoState.grants.map((g, idx) => {
         const pSettled = (g.settled / g.initial) * 100;
@@ -851,34 +917,33 @@
           <div class="p-3 rounded-md border border-[var(--card-border)] space-y-2 ${g.isExpired ? 'opacity-75' : ''}">
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <div class="flex items-center gap-2">
-                <span class="text-xs font-mono font-bold text-[var(--foreground)]">#${idx + 1} ${g.id}</span>
+                <span class="text-xs font-mono font-bold text-[var(--foreground)]">Priority #${idx + 1} • ${g.id}</span>
                 <span class="text-xs text-[var(--muted-foreground)]">${g.label}</span>
               </div>
               ${badge}
             </div>
             <div class="w-full h-3 rounded-full bg-[var(--secondary)] overflow-hidden flex">
-              <div style="width:${pSettled}%;background:var(--chart-1)" title="Settled"></div>
-              <div style="width:${pResv}%;background:var(--warning)" title="Reserved"></div>
-              <div style="width:${pRem}%;background:var(--success)" title="Remaining"></div>
+              <div style="width:${pSettled}%;background:var(--chart-1)" title="Spent"></div>
+              <div style="width:${pResv}%;background:var(--warning)" title="Held"></div>
+              <div style="width:${pRem}%;background:var(--success)" title="Available"></div>
               <div style="width:${pExp}%;background:var(--error)" title="Expired"></div>
             </div>
             <div class="flex flex-wrap justify-between gap-2 text-xs font-mono tabular-nums text-[var(--muted-foreground)]">
-              <span>Rem: <strong class="text-[var(--foreground)]">${g.remaining.toLocaleString()}</strong></span>
-              <span>Resv: ${g.reserved.toLocaleString()}</span>
-              <span>Settled: ${g.settled.toLocaleString()}</span>
+              <span>Available: <strong class="text-[var(--foreground)]">${g.remaining.toLocaleString()}</strong></span>
+              <span>Held: ${g.reserved.toLocaleString()}</span>
+              <span>Spent: ${g.settled.toLocaleString()}</span>
               <span>Expired: ${g.expired.toLocaleString()}</span>
-              <span>Init: ${g.initial.toLocaleString()}</span>
+              <span>Total: ${g.initial.toLocaleString()}</span>
             </div>
           </div>`;
       }).join('');
 
-      // 2. Render In-Flight Reservations
       const ic = document.getElementById('inflight-container');
       document.getElementById('inflight-count').textContent = `${fefoState.inFlight.length} open`;
       document.getElementById('btn-fefo-settle').disabled = fefoState.inFlight.length === 0;
 
       if (fefoState.inFlight.length === 0) {
-        ic.innerHTML = '<div class="py-4 text-center text-[var(--muted-foreground)]">No open reservations.</div>';
+        ic.innerHTML = '<div class="py-4 text-center text-[var(--muted-foreground)]">No active holds. Click "1. Hold Deposit" to test.</div>';
       } else {
         ic.innerHTML = fefoState.inFlight.map(r => `
           <div class="p-2.5 rounded-md border border-[var(--card-border)] space-y-1.5">
@@ -887,10 +952,10 @@
               <span class="font-mono text-[var(--warning)]">${r.totalReserved.toLocaleString()} tok</span>
             </div>
             <div class="font-mono text-xs text-[var(--muted-foreground)]">
-              Slices: ${r.slices.map(s => `${s.grantId}(${s.amount.toLocaleString()})`).join(' → ')}
+              Held from: ${r.slices.map(s => `${s.grantId}(${s.amount.toLocaleString()})`).join(' + ')}
             </div>
             <button data-settle="${r.reqId}" class="w-full text-xs font-semibold py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 cursor-pointer">
-              Settle at ${r.actualPct}% (${Math.round(r.totalReserved * r.actualPct / 100).toLocaleString()} tok)
+              Finalize at ${r.actualPct}% (${Math.round(r.totalReserved * r.actualPct / 100).toLocaleString()} used)
             </button>
           </div>
         `).join('');
@@ -899,17 +964,14 @@
         });
       }
 
-      // 3. Zero-Drift Invariant Check
       let totalInit = 0, totalAccounted = 0;
       fefoState.grants.forEach(g => {
         totalInit += g.initial;
         totalAccounted += (g.settled + g.reserved + g.remaining + g.expired);
       });
       const drift = totalInit - totalAccounted;
-      const invVal = document.getElementById('fefo-invariant-val');
-      invVal.textContent = `DRIFT: ${drift} tok (${drift === 0 ? 'PASS' : 'FAIL'})`;
+      document.getElementById('fefo-invariant-val').textContent = `DRIFT: ${drift} tok (${drift === 0 ? 'AUDIT PASS' : 'FAIL'})`;
 
-      // 4. Ledger Table (top 14 entries)
       const tbody = document.getElementById('ledger-tbody');
       const eventStyle = {
         GRANT: 'text-[var(--success)]',
@@ -930,7 +992,7 @@
       `).join('');
     }
 
-    // ==================== EVENT WIRING ====================
+    // ==================== EVENT WIRING & GUIDED DEMOS ====================
     function switchTab(tab) {
       activeTab = tab;
       const pShaper = document.getElementById('panel-shaper');
@@ -956,6 +1018,47 @@
       }
     }
 
+    // Guided 1-click executive demos
+    document.getElementById('demo-problem').addEventListener('click', () => {
+      isPaused = false;
+      document.getElementById('btn-pause').textContent = 'Pause Sim';
+      switchTab('shaper');
+      shaperState.mode = 'naive';
+      shaperState.naiveBucket = NAIVE_WINDOW_MAX * 0.35; // accelerate cliff so executives see it within seconds
+      shaperState.naiveWindowAgeSec = 35;
+      shaperState.p2SpikeTicks = 24;
+      syncModeUI();
+      document.getElementById('exec-narration').innerHTML =
+        '<strong>Demo 1 Running (Unprotected):</strong> Compliance just uploaded a massive batch of PDFs. Watch the right chart: <strong>VIP Advisor Wait Time rockets past the red 800ms target</strong> and VIP errors start climbing because everyone shares one lane.';
+    });
+
+    document.getElementById('demo-solution').addEventListener('click', () => {
+      isPaused = false;
+      document.getElementById('btn-pause').textContent = 'Pause Sim';
+      switchTab('shaper');
+      shaperState.mode = 'protected';
+      shaperState.p2SpikeTicks = 24;
+      syncModeUI();
+      document.getElementById('exec-narration').innerHTML =
+        '<strong>Demo 2 Running (Protected Gateway):</strong> Same Compliance PDF surge—but now bulk jobs wait politely in the <strong>Compliance Waiting Room</strong> while <strong>VIP Advisor Wait Time stays flat and green under 500ms</strong> with zero VIP errors!';
+    });
+
+    document.getElementById('demo-fefo').addEventListener('click', () => {
+      isPaused = false;
+      document.getElementById('btn-pause').textContent = 'Pause Sim';
+      switchTab('fefo');
+      resetFefo();
+      document.getElementById('slider-resv').value = 15000;
+      document.getElementById('slider-actual-pct').value = 60;
+      updateFefoSliders();
+      const resv = fefoReserve(15000, 60);
+      document.getElementById('exec-narration').innerHTML =
+        '<strong>Demo 3 Running (Smart Voucher Spending):</strong> Step 1 held 15,000 tokens (12k from expiring Promo G1 + 3k from Monthly G2). In 2 seconds it will finalize at 9,000 tokens and refund the unused 6,000 to <strong>G2 Monthly first</strong> so Promo G1 is fully utilized!';
+      if (resv) {
+        setTimeout(() => fefoSettle(resv.reqId), 2000);
+      }
+    });
+
     document.getElementById('tab-shaper').addEventListener('click', () => switchTab('shaper'));
     document.getElementById('tab-fefo').addEventListener('click', () => switchTab('fefo'));
 
@@ -968,6 +1071,8 @@
       resetShaper();
       resetFefo();
       drawShaperCharts();
+      document.getElementById('exec-narration').innerHTML =
+        '<strong>Reset complete.</strong> Click any of the 3 guided demos above, or explore the two tabs below.';
     });
 
     document.getElementById('mode-protected').addEventListener('click', () => {
@@ -982,10 +1087,10 @@
     });
 
     document.getElementById('btn-p2-spike').addEventListener('click', () => {
-      shaperState.p2SpikeTicks = 24; // 12 seconds
+      shaperState.p2SpikeTicks = 24;
     });
     document.getElementById('btn-p0-surge').addEventListener('click', () => {
-      shaperState.p0SurgeTicks = 16; // 8 seconds
+      shaperState.p0SurgeTicks = 16;
     });
 
     ['p0', 'p1', 'p2'].forEach(tier => {
@@ -1013,29 +1118,28 @@
     document.getElementById('btn-fefo-add-promo').addEventListener('click', () => {
       const id = `G${grantCounter++}`;
       fefoState.grants.push({
-        id, label: 'Flash Promo', initial: 8000, remaining: 8000, reserved: 0, settled: 0, expired: 0, ttlSec: 25, isExpired: false
+        id, label: 'Flash Promo Voucher', initial: 8000, remaining: 8000, reserved: 0, settled: 0, expired: 0, ttlSec: 25, isExpired: false
       });
       fefoState.ledger.unshift({
         time: nowLabel(), reqId: 'PROMO', grantId: id, event: 'GRANT',
-        delta: '+8,000', note: 'New Flash Promo (25s TTL — jumps to front of FEFO!)'
+        delta: '+8,000', note: 'New Flash Voucher (25s left — automatically moves to Priority #1!)'
       });
       renderFefo();
     });
 
     document.getElementById('btn-fefo-midflight').addEventListener('click', () => {
-      // Create a fresh 2-second promo grant, reserve 6,000 from it, wait 3s so it expires mid-flight, then settle at 60%
       const id = `G${grantCounter++}`;
       fefoState.grants.push({
-        id, label: 'Expiring Promo', initial: 6000, remaining: 6000, reserved: 0, settled: 0, expired: 0, ttlSec: 2.5, isExpired: false
+        id, label: 'Expiring Promo Voucher', initial: 6000, remaining: 6000, reserved: 0, settled: 0, expired: 0, ttlSec: 2.5, isExpired: false
       });
       fefoState.ledger.unshift({
         time: nowLabel(), reqId: 'DEMO', grantId: id, event: 'GRANT',
-        delta: '+6,000', note: 'Demo grant with 2.5s TTL for mid-flight expiry test'
+        delta: '+6,000', note: 'Demo voucher with 2.5s left to test mid-request expiration'
       });
       const resv = fefoReserve(6000, 60);
       if (!resv) return;
       document.getElementById('fefo-feedback').innerHTML =
-        `<strong>Mid-Flight Expiry Demo Running:</strong> Reserved 6,000 tok on <code>${id}</code> (2.5s left). Streaming for 3.5s so <code>${id}</code> expires mid-flight before settling at 60%...`;
+        `<strong>Mid-Request Expiry Demo:</strong> Held 6,000 tokens on <code>${id}</code> (2.5s left). Wait 3.5s while the AI finishes streaming past expiration—consumed tokens are honored, and unused tokens cleanly expire instead of being resurrected.`;
       setTimeout(() => {
         fefoSettle(resv.reqId);
       }, 3500);
@@ -1049,6 +1153,7 @@
     // ==================== BOOT ====================
     resetShaper();
     resetFefo();
+    updateFefoSliders();
     drawShaperCharts();
     setInterval(() => {
       if (!isPaused) {
