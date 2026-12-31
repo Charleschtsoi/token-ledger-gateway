@@ -105,7 +105,7 @@ flowchart TB
 - [x] **Step 1:** High-level architecture & sync/async lane isolation ([docs/architecture.md](./docs/architecture.md))
 - [x] **Step 2:** Deep dive — Traffic Shaper & sub-minute TPM reservation math ([docs/traffic-shaping.md](./docs/traffic-shaping.md))
 - [x] **Step 3:** Deep dive — FEFO credit ledger schema, Lua scripts & mid-flight expiry edge cases ([docs/fefo-ledger.md](./docs/fefo-ledger.md))
-- [ ] **Step 4:** Interactive web simulator (trigger P2 spikes, watch P0 latency stay flat & FEFO grants drain in real time)
+- [x] **Step 4:** Interactive web simulator (trigger P2 spikes, watch P0 latency stay flat & FEFO grants drain in real time) ([simulator/index.html](./simulator/index.html))
 - [ ] **Step 5:** Runnable prototype with Redis + PostgreSQL and failure-injection tests
 
 ---

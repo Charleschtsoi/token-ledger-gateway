@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>token-ledger-gateway — Interactive Simulator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0b0f19;
+      --card: #111827;
+      --border: #1f2937;
+      --card-border: #1f2937;
+      --foreground: #f3f4f6;
+      --muted-foreground: #9ca3af;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1f2937;
+      --secondary-foreground: #e5e7eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-1: #3b82f6;
+      --chart-2: #10b981;
+      --chart-3: #f59e0b;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #f8fafc;
+        --card: #ffffff;
+        --border: #e2e8f0;
+        --card-border: #e2e8f0;
+        --foreground: #0f172a;
+        --muted-foreground: #475569;
+        --primary: #2563eb;
+        --primary-foreground: #ffffff;
+        --secondary: #f1f5f9;
+        --secondary-foreground: #1e293b;
+        --success: #059669;
+        --warning: #d97706;
+        --error: #dc2626;
+        --chart-1: #2563eb;
+        --chart-2: #059669;
+        --chart-3: #d97706;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto px-4 py-5 space-y-4">
+
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-[var(--border)]">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-lg font-semibold tracking-tight text-[var(--foreground)]">token-ledger-gateway</h1>
+          <span class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Interactive Simulator</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          Lesson 1: Priority TPM Traffic Shaping (P0/P1/P2) &amp; FEFO Credit Accounting
+        </p>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-pause" class="text-xs font-medium px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition cursor-pointer">
+          Pause Sim
+        </button>
+        <button id="btn-reset-all" class="text-xs font-medium px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition cursor-pointer">
+          Reset All
+        </button>
+      </div>
+    </header>
+
+    <!-- Tab Bar -->
+    <nav class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1" role="tablist">
+      <button id="tab-shaper" role="tab" aria-selected="true"
+        class="text-xs font-semibold px-3.5 py-2 rounded-md transition cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">
+        Control Plane A: Traffic Shaper &amp; P2 Spike Lab
+      </button>
+      <button id="tab-fefo" role="tab" aria-selected="false"
+        class="text-xs font-semibold px-3.5 py-2 rounded-md transition cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--foreground)]">
+        Control Plane B: FEFO Credit Ledger Lab
+      </button>
+    </nav>
+
+    <!-- ==================== TAB 1: TRAFFIC SHAPER ==================== -->
+    <section id="panel-shaper" class="space-y-4">
+
+      <!-- Mode Switch + Scenario Triggers -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">Gateway Mode:</span>
+            <div class="inline-flex rounded-md border border-[var(--border)] overflow-hidden">
+              <button id="mode-protected" class="text-xs font-semibold px-3 py-1.5 cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)] transition">
+                Protected (Watermarks + AIMD)
+              </button>
+              <button id="mode-naive" class="text-xs font-semibold px-3 py-1.5 cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">
+                Naive (60s Shared Window)
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="btn-p2-spike" class="text-xs font-semibold px-3 py-1.5 rounded-md bg-[var(--warning)] text-[var(--background)] hover:opacity-90 transition cursor-pointer">
+              Trigger P2 Batch Spike (12s)
+            </button>
+            <button id="btn-p0-surge" class="text-xs font-semibold px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 transition cursor-pointer">
+              Trigger P0 Wealth Surge (8s)
+            </button>
+          </div>
+        </div>
+
+        <!-- Sliders -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-[var(--card-border)]">
+          <label class="space-y-1 block">
+            <div class="flex justify-between text-xs">
+              <span class="font-medium text-[var(--foreground)]">P0 Wealth (Interactive)</span>
+              <span id="val-p0" class="font-mono tabular-nums text-[var(--muted-foreground)]">4,000 tok/s</span>
+            </div>
+            <input id="slider-p0" type="range" min="1000" max="12000" step="500" value="4000" class="w-full accent-[var(--chart-1)] cursor-pointer" />
+          </label>
+
+          <label class="space-y-1 block">
+            <div class="flex justify-between text-xs">
+              <span class="font-medium text-[var(--foreground)]">P1 Retail (Interactive)</span>
+              <span id="val-p1" class="font-mono tabular-nums text-[var(--muted-foreground)]">5,000 tok/s</span>
+            </div>
+            <input id="slider-p1" type="range" min="1000" max="12000" step="500" value="5000" class="w-full accent-[var(--chart-2)] cursor-pointer" />
+          </label>
+
+          <label class="space-y-1 block">
+            <div class="flex justify-between text-xs">
+              <span class="font-medium text-[var(--foreground)]">P2 Compliance (Batch Arrival)</span>
+              <span id="val-p2" class="font-mono tabular-nums text-[var(--muted-foreground)]">3,000 tok/s</span>
+            </div>
+            <input id="slider-p2" type="range" min="0" max="22000" step="1000" value="3000" class="w-full accent-[var(--chart-3)] cursor-pointer" />
+          </label>
+        </div>
+
+        <div id="mode-callout" class="text-xs px-3 py-2 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+          <strong>Protected Mode:</strong> Sub-minute 1s bucket (20k tok/s), P2 buffered in async queue &amp; paused above 70% load, P1 shed above 90%, AIMD halves P2 cap if P0 TTFT &gt; 500ms.
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">P0 TTFT p99 (SLO &lt; 800ms)</div>
+          <div id="kpi-ttft" class="text-xl font-bold font-mono tabular-nums mt-1 text-[var(--success)]">285 ms</div>
+          <div id="kpi-ttft-sub" class="text-xs text-[var(--muted-foreground)] mt-0.5">Within SLO</div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">Pool TPM Load (Ceiling 20k/s)</div>
+          <div id="kpi-tpm" class="text-xl font-bold font-mono tabular-nums mt-1 text-[var(--foreground)]">60%</div>
+          <div id="kpi-tpm-sub" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] mt-0.5">12,000 / 20,000 tok/s</div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">P2 Async Queue Depth</div>
+          <div id="kpi-queue" class="text-xl font-bold font-mono tabular-nums mt-1 text-[var(--foreground)]">0 tok</div>
+          <div id="kpi-queue-sub" class="text-xs text-[var(--muted-foreground)] mt-0.5">Draining smoothly</div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">AIMD P2 Cap / Sheds</div>
+          <div id="kpi-aimd" class="text-xl font-bold font-mono tabular-nums mt-1 text-[var(--foreground)]">70%</div>
+          <div id="kpi-sheds" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] mt-0.5">P0 429s: 0 | P1 429s: 0</div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-2">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">Admitted Token Throughput (tok/s)</h2>
+            <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:var(--chart-1)"></span>P0</span>
+              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:var(--chart-2)"></span>P1</span>
+              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:var(--chart-3)"></span>P2</span>
+            </div>
+          </div>
+          <div class="w-full h-56 relative">
+            <canvas id="chart-tpm" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-2">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">P0 Wealth Advisory TTFT p99 (ms)</h2>
+            <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-0.5" style="background:var(--error)"></span>800ms SLO</span>
+              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:var(--chart-1)"></span>P0 TTFT</span>
+            </div>
+          </div>
+          <div class="w-full h-56 relative">
+            <canvas id="chart-ttft" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Naive Window Status Bar (visible only in Naive Mode) -->
+      <div id="naive-window-bar" class="hidden bg-[var(--card)] border border-[var(--error)] rounded-lg p-3 space-y-1.5">
+        <div class="flex justify-between text-xs">
+          <span class="font-semibold text-[var(--error)]">Naive 60-Second Global TPM Bucket Remaining</span>
+          <span id="naive-bucket-text" class="font-mono tabular-nums text-[var(--foreground)]">1,200,000 / 1,200,000 tok (resets in 60s)</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-[var(--secondary)] overflow-hidden">
+          <div id="naive-bucket-fill" class="h-full bg-[var(--error)] transition-all duration-300" style="width:100%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: FEFO CREDIT LEDGER ==================== -->
+    <section id="panel-fefo" class="hidden space-y-4">
+
+      <!-- Invariant Banner -->
+      <div id="fefo-invariant" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-4 py-2.5 rounded-lg border border-[var(--success)] bg-[var(--card)] text-xs">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-[var(--success)]"></span>
+          <span class="font-semibold text-[var(--foreground)]">Zero-Drift Accounting Invariant:</span>
+          <span class="font-mono text-[var(--muted-foreground)]">Initial == Settled + Reserved + Remaining + Expired</span>
+        </div>
+        <span id="fefo-invariant-val" class="font-mono font-semibold text-[var(--success)] tabular-nums">DRIFT: 0 tok (PASS)</span>
+      </div>
+
+      <!-- Controls Card -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="space-y-1 block">
+            <div class="flex justify-between text-xs">
+              <span class="font-medium text-[var(--foreground)]">Reserve Amount (prompt + max_tokens)</span>
+              <span id="val-resv" class="font-mono tabular-nums text-[var(--muted-foreground)]">8,000 tok</span>
+            </div>
+            <input id="slider-resv" type="range" min="1000" max="25000" step="1000" value="8000" class="w-full accent-[var(--primary)] cursor-pointer" />
+          </label>
+
+          <label class="space-y-1 block">
+            <div class="flex justify-between text-xs">
+              <span class="font-medium text-[var(--foreground)]">Actual Usage % on Settle (triggers Reverse-FEFO refund)</span>
+              <span id="val-actual-pct" class="font-mono tabular-nums text-[var(--muted-foreground)]">60% (4,800 tok)</span>
+            </div>
+            <input id="slider-actual-pct" type="range" min="20" max="100" step="5" value="60" class="w-full accent-[var(--chart-2)] cursor-pointer" />
+          </label>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--card-border)]">
+          <button id="btn-fefo-reserve" class="text-xs font-semibold px-3 py-1.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+            1. Reserve (Forward FEFO)
+          </button>
+          <button id="btn-fefo-settle" class="text-xs font-semibold px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 transition cursor-pointer disabled:opacity-40" disabled>
+            2. Settle Oldest In-Flight (Reverse-FEFO Refund)
+          </button>
+          <button id="btn-fefo-midflight" class="text-xs font-semibold px-3 py-1.5 rounded-md bg-[var(--warning)] text-[var(--background)] hover:opacity-90 transition cursor-pointer">
+            Demo: Mid-Flight Grant Expiry
+          </button>
+          <button id="btn-fefo-add-promo" class="text-xs font-medium px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition cursor-pointer">
+            + Add Promo Grant (8k, 25s)
+          </button>
+          <button id="btn-fefo-reset" class="text-xs font-medium px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition cursor-pointer ml-auto">
+            Reset Grants
+          </button>
+        </div>
+
+        <div id="fefo-feedback" class="text-xs px-3 py-2 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+          Click <strong>1. Reserve</strong> to split a request across earliest-expiring grants first, then <strong>2. Settle</strong> to see unused tokens refunded in <strong>reverse FEFO order</strong> (latest-expiring grant refunded first).
+        </div>
+      </div>
+
+      <!-- Grant Bars + In-Flight Reservations -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">Active Credit Grants (Ordered by expires_at ASC)</h2>
+            <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:var(--chart-1)"></span>Settled</span>
+              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:var(--warning)"></span>Reserved</span>
+              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:var(--success)"></span>Remaining</span>
+              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:var(--error)"></span>Expired</span>
+            </div>
+          </div>
+          <div id="grants-container" class="space-y-3"></div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">In-Flight Reservations</h2>
+            <span id="inflight-count" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">0 open</span>
+          </div>
+          <div id="inflight-container" class="space-y-2 text-xs text-[var(--muted-foreground)]">
+            No open reservations.
+          </div>
+        </div>
+      </div>
+
+      <!-- Append-Only Audit Ledger -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-2">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h2 class="text-sm font-semibold text-[var(--foreground)]">Append-Only Financial Audit Ledger (ledger_entries)</h2>
+          <span class="text-xs text-[var(--muted-foreground)]">Newest entries first • Idempotent by (request_id, grant_id, event_type)</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3 font-medium">Time</th>
+                <th class="py-2 pr-3 font-medium">Request ID</th>
+                <th class="py-2 pr-3 font-medium">Grant</th>
+                <th class="py-2 pr-3 font-medium">Event</th>
+                <th class="py-2 pr-3 font-medium text-right">Delta Tokens</th>
+                <th class="py-2 font-medium">Accounting Note</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody" class="divide-y divide-[var(--card-border)] font-mono"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <script>
+    // ==================== GLOBAL STATE ====================
+    let isPaused = false;
+    let activeTab = 'shaper';
+
+    // ==================== TAB 1: TRAFFIC SHAPER STATE ====================
+    const POOL_TPS_MAX = 20000;        // 1,200,000 TPM / 60s
+    const NAIVE_WINDOW_MAX = 1200000;  // 60s fixed window
+    const HISTORY_LEN = 60;            // 60 ticks (30s at 500ms or 60s at 1s -> we tick every 500ms = 30s visible, labeled in seconds)
+
+    let shaperState = {};
+
+    function resetShaper() {
+      shaperState = {
+        mode: 'protected', // 'protected' | 'naive'
+        p0Rate: Number(document.getElementById('slider-p0').value),
+        p1Rate: Number(document.getElementById('slider-p1').value),
+        p2Rate: Number(document.getElementById('slider-p2').value),
+        p2SpikeTicks: 0,
+        p0SurgeTicks: 0,
+        p2Queue: 0,
+        aimdCapPct: 70,
+        aimdCooldown: 0,
+        p0Sheds: 0,
+        p1Sheds: 0,
+        naiveBucket: NAIVE_WINDOW_MAX,
+        naiveWindowAgeSec: 0,
+        history: Array.from({ length: HISTORY_LEN }, () => ({
+          p0: 4000, p1: 5000, p2: 3000, ttft: 260
+        }))
+      };
+      syncModeUI();
+    }
+
+    function syncModeUI() {
+      const isProt = shaperState.mode === 'protected';
+      const btnProt = document.getElementById('mode-protected');
+      const btnNaive = document.getElementById('mode-naive');
+      const callout = document.getElementById('mode-callout');
+      const naiveBar = document.getElementById('naive-window-bar');
+
+      if (isProt) {
+        btnProt.className = 'text-xs font-semibold px-3 py-1.5 cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)] transition';
+        btnNaive.className = 'text-xs font-semibold px-3 py-1.5 cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition';
+        callout.innerHTML = '<strong>Protected Mode:</strong> Sub-minute 1s bucket (20k tok/s), P2 buffered in async queue &amp; paused above 70% load, P1 shed above 90%, AIMD halves P2 cap if P0 TTFT &gt; 500ms.';
+        naiveBar.classList.add('hidden');
+      } else {
+        btnNaive.className = 'text-xs font-semibold px-3 py-1.5 cursor-pointer bg-[var(--error)] text-[var(--background)] transition';
+        btnProt.className = 'text-xs font-semibold px-3 py-1.5 cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition';
+        callout.innerHTML = '<strong>Naive 60s Mode:</strong> All tiers share one synchronous pool and a 1.2M/min window. Trigger a P2 spike to watch P0 TTFT explode and hit the Second-0 TPM cliff!';
+        naiveBar.classList.remove('hidden');
+      }
+    }
+
+    function tickShaper() {
+      const dt = 0.5; // 500ms tick
+      const jitter = () => 0.92 + Math.random() * 0.16;
+
+      let p0Demand = shaperState.p0Rate * jitter();
+      let p1Demand = shaperState.p1Rate * jitter();
+      let p2Demand = shaperState.p2Rate * jitter();
+
+      if (shaperState.p0SurgeTicks > 0) {
+        p0Demand += 9000;
+        shaperState.p0SurgeTicks--;
+      }
+      if (shaperState.p2SpikeTicks > 0) {
+        p2Demand += 24000;
+        shaperState.p2SpikeTicks--;
+      }
+
+      // Update spike button labels
+      const btnP2 = document.getElementById('btn-p2-spike');
+      btnP2.textContent = shaperState.p2SpikeTicks > 0
+        ? `P2 Spike Active (${Math.ceil(shaperState.p2SpikeTicks * dt)}s)`
+        : 'Trigger P2 Batch Spike (12s)';
+
+      const btnP0 = document.getElementById('btn-p0-surge');
+      btnP0.textContent = shaperState.p0SurgeTicks > 0
+        ? `P0 Surge Active (${Math.ceil(shaperState.p0SurgeTicks * dt)}s)`
+        : 'Trigger P0 Wealth Surge (8s)';
+
+      let p0Admit = 0, p1Admit = 0, p2Admit = 0, ttft = 220;
+
+      if (shaperState.mode === 'protected') {
+        // P2 enters durable async queue first
+        shaperState.p2Queue += p2Demand * dt;
+
+        // 1. Admit P0 up to 100% pool ceiling
+        p0Admit = Math.min(p0Demand, POOL_TPS_MAX);
+        if (p0Demand > POOL_TPS_MAX) shaperState.p0Sheds += Math.ceil((p0Demand - POOL_TPS_MAX) / 1000);
+
+        // 2. Admit P1 up to 90% watermark (18k tok/s)
+        const p1Cap = Math.max(0, POOL_TPS_MAX * 0.90 - p0Admit);
+        p1Admit = Math.min(p1Demand, p1Cap);
+        if (p1Demand > p1Cap) shaperState.p1Sheds += Math.ceil((p1Demand - p1Cap) / 1000);
+
+        // 3. P2 Batch Pacer drains up to min(AIMD cap, 70% watermark headroom)
+        const effectiveP2Watermark = (shaperState.aimdCapPct / 100) * POOL_TPS_MAX;
+        const p2Headroom = Math.max(0, effectiveP2Watermark - (p0Admit + p1Admit));
+        const p2DrainTokens = Math.min(shaperState.p2Queue, p2Headroom * dt);
+        shaperState.p2Queue = Math.max(0, shaperState.p2Queue - p2DrainTokens);
+        p2Admit = p2DrainTokens / dt;
+
+        // Calculate P0 TTFT based on protected utilization + minor noise
+        const util = (p0Admit + p1Admit + p2Admit) / POOL_TPS_MAX;
+        ttft = Math.round(200 + Math.pow(util, 2.2) * 320 + Math.random() * 45);
+
+        // AIMD Controller loop
+        if (shaperState.aimdCooldown > 0) {
+          shaperState.aimdCooldown--;
+        } else if (ttft >= 750) {
+          shaperState.aimdCapPct = 0;
+          shaperState.aimdCooldown = 6;
+        } else if (ttft >= 500 || (p0Admit + p1Admit) > POOL_TPS_MAX * 0.72) {
+          shaperState.aimdCapPct = Math.max(10, Math.floor(shaperState.aimdCapPct * 0.5));
+        } else {
+          shaperState.aimdCapPct = Math.min(70, shaperState.aimdCapPct + 3);
+        }
+      } else {
+        // NAIVE 60s SHARED WINDOW MODE
+        shaperState.p2Queue = 0;
+        shaperState.naiveWindowAgeSec += dt;
+        if (shaperState.naiveWindowAgeSec >= 60) {
+          shaperState.naiveWindowAgeSec = 0;
+          shaperState.naiveBucket = NAIVE_WINDOW_MAX;
+        }
+
+        const totalDemand = p0Demand + p1Demand + p2Demand;
+        const neededTokens = totalDemand * dt;
+
+        if (shaperState.naiveBucket >= neededTokens) {
+          shaperState.naiveBucket -= neededTokens;
+          // No pacing: everything hits GPU simultaneously!
+          p0Admit = p0Demand;
+          p1Admit = p1Demand;
+          p2Admit = p2Demand;
+          const overload = totalDemand / POOL_TPS_MAX;
+          // Prefill HoL blocking explodes TTFT when totalDemand > POOL_TPS_MAX
+          ttft = overload <= 0.85
+            ? Math.round(220 + overload * 350 + Math.random() * 50)
+            : Math.round(520 + Math.pow(overload - 0.8, 1.8) * 2600 + Math.random() * 180);
+        } else {
+          // 60s TPM cliff hit! Upstream 429s everyone including P0!
+          const ratio = Math.max(0, shaperState.naiveBucket / Math.max(1, neededTokens));
+          shaperState.naiveBucket = 0;
+          p0Admit = p0Demand * ratio;
+          p1Admit = p1Demand * ratio;
+          p2Admit = p2Demand * ratio;
+          shaperState.p0Sheds += Math.max(1, Math.ceil((p0Demand - p0Admit) / 1000));
+          shaperState.p1Sheds += Math.max(1, Math.ceil((p1Demand - p1Admit) / 1000));
+          ttft = Math.round(2400 + Math.random() * 600);
+        }
+
+        // Update naive window bar
+        const pctLeft = Math.max(0, Math.min(100, (shaperState.naiveBucket / NAIVE_WINDOW_MAX) * 100));
+        document.getElementById('naive-bucket-fill').style.width = `${pctLeft}%`;
+        document.getElementById('naive-bucket-text').textContent =
+          `${Math.round(shaperState.naiveBucket).toLocaleString()} / 1,200,000 tok (resets in ${Math.ceil(60 - shaperState.naiveWindowAgeSec)}s)`;
+      }
+
+      shaperState.history.push({ p0: p0Admit, p1: p1Admit, p2: p2Admit, ttft });
+      if (shaperState.history.length > HISTORY_LEN) shaperState.history.shift();
+
+      updateShaperKPIs(p0Admit, p1Admit, p2Admit, ttft);
+      drawShaperCharts();
+    }
+
+    function updateShaperKPIs(p0, p1, p2, ttft) {
+      const total = p0 + p1 + p2;
+      const pct = Math.round((total / POOL_TPS_MAX) * 100);
+
+      const elTtft = document.getElementById('kpi-ttft');
+      const elTtftSub = document.getElementById('kpi-ttft-sub');
+      elTtft.textContent = `${ttft.toLocaleString()} ms`;
+      if (ttft < 500) {
+        elTtft.className = 'text-xl font-bold font-mono tabular-nums mt-1 text-[var(--success)]';
+        elTtftSub.textContent = 'Healthy (Within 800ms SLO)';
+      } else if (ttft < 800) {
+        elTtft.className = 'text-xl font-bold font-mono tabular-nums mt-1 text-[var(--warning)]';
+        elTtftSub.textContent = 'Elevated — AIMD throttling P2';
+      } else {
+        elTtft.className = 'text-xl font-bold font-mono tabular-nums mt-1 text-[var(--error)]';
+        elTtftSub.textContent = 'SLO BREACH (> 800ms)!';
+      }
+
+      document.getElementById('kpi-tpm').textContent = `${pct}%`;
+      document.getElementById('kpi-tpm-sub').textContent = `${Math.round(total).toLocaleString()} / 20,000 tok/s`;
+
+      document.getElementById('kpi-queue').textContent = `${Math.round(shaperState.p2Queue).toLocaleString()} tok`;
+      document.getElementById('kpi-queue-sub').textContent = shaperState.mode === 'naive'
+        ? 'No async buffer (sync clash)'
+        : (shaperState.p2Queue > 5000 ? 'Buffering P2 safely' : 'Draining smoothly');
+
+      const elAimd = document.getElementById('kpi-aimd');
+      elAimd.textContent = shaperState.mode === 'naive'
+        ? 'OFF'
+        : (shaperState.aimdCapPct === 0 ? 'PAUSED' : `${shaperState.aimdCapPct}%`);
+      document.getElementById('kpi-sheds').textContent = `P0 429s: ${shaperState.p0Sheds} | P1 429s: ${shaperState.p1Sheds}`;
+    }
+
+    function getThemeVars() {
+      const s = getComputedStyle(document.documentElement);
+      const v = (name, fb) => s.getPropertyValue(name).trim() || fb;
+      return {
+        fg: v('--foreground', '#e5e7eb'),
+        muted: v('--muted-foreground', '#9ca3af'),
+        border: v('--border', '#374151'),
+        c1: v('--chart-1', '#3b82f6'),
+        c2: v('--chart-2', '#10b981'),
+        c3: v('--chart-3', '#f59e0b'),
+        err: v('--error', '#ef4444'),
+        warn: v('--warning', '#f59e0b'),
+      };
+    }
+
+    function drawShaperCharts() {
+      if (activeTab !== 'shaper') return;
+      const t = getThemeVars();
+      drawTpmChart(t);
+      drawTtftChart(t);
+    }
+
+    function setupCanvas(id) {
+      const canvas = document.getElementById(id);
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(100, Math.floor(rect.width));
+      const h = Math.max(100, Math.floor(rect.height));
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      return { ctx, w, h };
+    }
+
+    function drawTpmChart(t) {
+      const { ctx, w, h } = setupCanvas('chart-tpm');
+      const pad = { top: 14, right: 12, bottom: 24, left: 44 };
+      const cw = w - pad.left - pad.right;
+      const ch = h - pad.top - pad.bottom;
+      const maxY = 26000;
+
+      // Grid lines
+      ctx.strokeStyle = t.border;
+      ctx.fillStyle = t.muted;
+      ctx.font = '12px ui-monospace, SFMono-Regular, monospace';
+      ctx.lineWidth = 1;
+      [0, 10000, 20000].forEach(val => {
+        const y = pad.top + ch - (val / maxY) * ch;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(w - pad.right, y);
+        ctx.stroke();
+        ctx.fillText(`${val / 1000}k`, 6, y + 4);
+      });
+
+      // Stacked bars
+      const data = shaperState.history;
+      const bw = cw / HISTORY_LEN;
+      data.forEach((d, i) => {
+        const x = pad.left + i * bw;
+        const h0 = Math.min(maxY, d.p0) / maxY * ch;
+        const h1 = Math.min(maxY - d.p0, d.p1) / maxY * ch;
+        const h2 = Math.min(Math.max(0, maxY - d.p0 - d.p1), d.p2) / maxY * ch;
+
+        let y = pad.top + ch;
+        ctx.fillStyle = t.c1;
+        ctx.fillRect(x + 0.5, y - h0, Math.max(1, bw - 1), h0);
+        y -= h0;
+
+        ctx.fillStyle = t.c2;
+        ctx.fillRect(x + 0.5, y - h1, Math.max(1, bw - 1), h1);
+        y -= h1;
+
+        ctx.fillStyle = t.c3;
+        ctx.fillRect(x + 0.5, y - h2, Math.max(1, bw - 1), h2);
+      });
+
+      // Watermark lines (70% P2 pause, 100% Ceiling)
+      const drawLine = (val, color, label) => {
+        const y = pad.top + ch - (val / maxY) * ch;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(w - pad.right, y);
+        ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.fillText(label, pad.left + 6, y - 4);
+        ctx.restore();
+      };
+      drawLine(POOL_TPS_MAX * 0.7, t.warn, '70% P2 Watermark');
+      drawLine(POOL_TPS_MAX, t.err, '100% TPM Ceiling (20k/s)');
+    }
+
+    function drawTtftChart(t) {
+      const { ctx, w, h } = setupCanvas('chart-ttft');
+      const pad = { top: 14, right: 12, bottom: 24, left: 48 };
+      const cw = w - pad.left - pad.right;
+      const ch = h - pad.top - pad.bottom;
+
+      const data = shaperState.history;
+      const peak = Math.max(1200, ...data.map(d => d.ttft));
+      const maxY = Math.ceil(peak / 400) * 400;
+
+      ctx.strokeStyle = t.border;
+      ctx.fillStyle = t.muted;
+      ctx.font = '12px ui-monospace, SFMono-Regular, monospace';
+      ctx.lineWidth = 1;
+      [0, Math.round(maxY / 2), maxY].forEach(val => {
+        const y = pad.top + ch - (val / maxY) * ch;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(w - pad.right, y);
+        ctx.stroke();
+        ctx.fillText(`${val}`, 6, y + 4);
+      });
+
+      // 800ms SLO line
+      const ySlo = pad.top + ch - (800 / maxY) * ch;
+      ctx.save();
+      ctx.strokeStyle = t.err;
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, ySlo);
+      ctx.lineTo(w - pad.right, ySlo);
+      ctx.stroke();
+      ctx.fillStyle = t.err;
+      ctx.fillText('800ms P0 SLO', pad.left + 6, ySlo - 4);
+      ctx.restore();
+
+      // TTFT Line
+      ctx.save();
+      ctx.strokeStyle = t.c1;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      data.forEach((d, i) => {
+        const x = pad.left + (i / (HISTORY_LEN - 1)) * cw;
+        const y = pad.top + ch - (Math.min(maxY, d.ttft) / maxY) * ch;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // ==================== TAB 2: FEFO CREDIT LEDGER STATE ====================
+    let fefoState = {};
+    let reqCounter = 1;
+    let grantCounter = 4;
+
+    function nowLabel() {
+      const d = new Date();
+      return d.toTimeString().slice(0, 8);
+    }
+
+    function resetFefo() {
+      reqCounter = 1;
+      grantCounter = 4;
+      fefoState = {
+        grants: [
+          { id: 'G1', label: 'Promo Credit', initial: 12000, remaining: 12000, reserved: 0, settled: 0, expired: 0, ttlSec: 30, isExpired: false },
+          { id: 'G2', label: 'Monthly Plan', initial: 50000, remaining: 50000, reserved: 0, settled: 0, expired: 0, ttlSec: 120, isExpired: false },
+          { id: 'G3', label: 'Annual Rollover', initial: 100000, remaining: 100000, reserved: 0, settled: 0, expired: 0, ttlSec: 300, isExpired: false }
+        ],
+        inFlight: [], // { reqId, totalReserved, slices: [{ grantId, amount }], actualPct }
+        ledger: []
+      };
+      fefoState.grants.forEach(g => {
+        fefoState.ledger.unshift({
+          time: nowLabel(), reqId: 'INIT', grantId: g.id, event: 'GRANT',
+          delta: `+${g.initial.toLocaleString()}`, note: `Initial ${g.label} (expires in ${g.ttlSec}s)`
+        });
+      });
+      renderFefo();
+    }
+
+    function sortGrantsFEFO() {
+      fefoState.grants.sort((a, b) => {
+        if (a.ttlSec !== b.ttlSec) return a.ttlSec - b.ttlSec;
+        return a.id.localeCompare(b.id);
+      });
+    }
+
+    function fefoReserve(amount, customActualPct) {
+      sortGrantsFEFO();
+      const eligible = fefoState.grants.filter(g => !g.isExpired && g.remaining > 0);
+      const totalAvail = eligible.reduce((s, g) => s + g.remaining, 0);
+
+      const fb = document.getElementById('fefo-feedback');
+      if (totalAvail < amount) {
+        fb.innerHTML = `<strong class="text-[var(--error)]">402 Insufficient Credits:</strong> Requested ${amount.toLocaleString()} tok, but only ${totalAvail.toLocaleString()} active tokens available. Atomic abort (0 deducted).`;
+        return null;
+      }
+
+      const reqId = `req_${String(reqCounter++).padStart(3, '0')}`;
+      let need = amount;
+      const slices = [];
+
+      for (const g of eligible) {
+        if (need <= 0) break;
+        const take = Math.min(g.remaining, need);
+        g.remaining -= take;
+        g.reserved += take;
+        slices.push({ grantId: g.id, amount: take });
+        need -= take;
+
+        fefoState.ledger.unshift({
+          time: nowLabel(), reqId, grantId: g.id, event: 'RESERVE',
+          delta: `-${take.toLocaleString()}`, note: `Forward-FEFO hold (TTL ${Math.ceil(g.ttlSec)}s)`
+        });
+      }
+
+      const actualPct = customActualPct ?? Number(document.getElementById('slider-actual-pct').value);
+      const resv = { reqId, totalReserved: amount, slices, actualPct };
+      fefoState.inFlight.push(resv);
+
+      const sliceText = slices.map(s => `${s.grantId}: ${s.amount.toLocaleString()}`).join(' + ');
+      fb.innerHTML = `<strong>Reserved ${amount.toLocaleString()} tok (${reqId}):</strong> Forward-FEFO split → <code>${sliceText}</code>. Click <strong>2. Settle</strong> to reconcile actual usage.`;
+      renderFefo();
+      return resv;
+    }
+
+    function fefoSettle(reqIdOverride) {
+      if (fefoState.inFlight.length === 0) return;
+      const idx = reqIdOverride
+        ? fefoState.inFlight.findIndex(r => r.reqId === reqIdOverride)
+        : 0;
+      if (idx === -1) return;
+
+      const resv = fefoState.inFlight.splice(idx, 1)[0];
+      const actualCost = Math.round(resv.totalReserved * (resv.actualPct / 100));
+      let refundLeft = resv.totalReserved - actualCost;
+
+      const notes = [];
+
+      // Walk slices in REVERSE FEFO order (latest-expiring refunded first!)
+      for (let i = resv.slices.length - 1; i >= 0; i--) {
+        const s = resv.slices[i];
+        const g = fefoState.grants.find(x => x.id === s.grantId);
+        const refundHere = Math.min(s.amount, refundLeft);
+        const settledHere = s.amount - refundHere;
+        refundLeft -= refundHere;
+
+        g.reserved -= s.amount;
+        g.settled += settledHere;
+
+        if (settledHere > 0) {
+          fefoState.ledger.unshift({
+            time: nowLabel(), reqId: resv.reqId, grantId: g.id, event: 'SETTLE',
+            delta: `0 (finalized ${settledHere.toLocaleString()})`,
+            note: g.isExpired ? 'Honored mid-flight consumption (admitted before expiry)' : 'Finalized actual token usage'
+          });
+        }
+
+        if (refundHere > 0) {
+          if (g.isExpired) {
+            // MID-FLIGHT EXPIRY: Do NOT resurrect expired credits; lapse them!
+            g.expired += refundHere;
+            fefoState.ledger.unshift({
+              time: nowLabel(), reqId: resv.reqId, grantId: g.id, event: 'EXPIRE',
+              delta: `-${refundHere.toLocaleString()} (lapsed)`,
+              note: 'Mid-flight expiry: unused refund lapsed instead of resurrected'
+            });
+            notes.push(`${g.id} lapsed ${refundHere.toLocaleString()} (expired mid-flight)`);
+          } else {
+            g.remaining += refundHere;
+            fefoState.ledger.unshift({
+              time: nowLabel(), reqId: resv.reqId, grantId: g.id, event: 'RELEASE',
+              delta: `+${refundHere.toLocaleString()}`,
+              note: 'Reverse-FEFO refund (latest-expiring grant refunded first)'
+            });
+            notes.push(`${g.id} refunded +${refundHere.toLocaleString()}`);
+          }
+        }
+      }
+
+      const fb = document.getElementById('fefo-feedback');
+      fb.innerHTML = `<strong>Settled ${resv.reqId}:</strong> Actual usage = <code>${actualCost.toLocaleString()}</code> / <code>${resv.totalReserved.toLocaleString()}</code> tok. ${notes.length ? notes.join(' • ') : 'Full reservation consumed.'}`;
+      renderFefo();
+    }
+
+    function tickFefo() {
+      const dt = 0.5;
+      let changed = false;
+      fefoState.grants.forEach(g => {
+        if (!g.isExpired) {
+          g.ttlSec = Math.max(0, g.ttlSec - dt);
+          if (g.ttlSec === 0) {
+            g.isExpired = true;
+            if (g.remaining > 0) {
+              const lapsed = g.remaining;
+              g.expired += lapsed;
+              g.remaining = 0;
+              fefoState.ledger.unshift({
+                time: nowLabel(), reqId: 'REAPER', grantId: g.id, event: 'EXPIRE',
+                delta: `-${lapsed.toLocaleString()}`, note: 'Grant reached expires_at UTC boundary'
+              });
+            }
+          }
+          changed = true;
+        }
+      });
+      if (changed && activeTab === 'fefo') renderFefo();
+    }
+
+    function renderFefo() {
+      sortGrantsFEFO();
+
+      // 1. Render Grant Cards
+      const gc = document.getElementById('grants-container');
+      gc.innerHTML = fefoState.grants.map((g, idx) => {
+        const pSettled = (g.settled / g.initial) * 100;
+        const pResv = (g.reserved / g.initial) * 100;
+        const pRem = (g.remaining / g.initial) * 100;
+        const pExp = (g.expired / g.initial) * 100;
+        const badge = g.isExpired
+          ? `<span class="text-xs font-mono px-1.5 py-0.5 rounded bg-[var(--error)] text-[var(--background)]">EXPIRED</span>`
+          : `<span class="text-xs font-mono px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">expires in ${Math.ceil(g.ttlSec)}s</span>`;
+
+        return `
+          <div class="p-3 rounded-md border border-[var(--card-border)] space-y-2 ${g.isExpired ? 'opacity-75' : ''}">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono font-bold text-[var(--foreground)]">#${idx + 1} ${g.id}</span>
+                <span class="text-xs text-[var(--muted-foreground)]">${g.label}</span>
+              </div>
+              ${badge}
+            </div>
+            <div class="w-full h-3 rounded-full bg-[var(--secondary)] overflow-hidden flex">
+              <div style="width:${pSettled}%;background:var(--chart-1)" title="Settled"></div>
+              <div style="width:${pResv}%;background:var(--warning)" title="Reserved"></div>
+              <div style="width:${pRem}%;background:var(--success)" title="Remaining"></div>
+              <div style="width:${pExp}%;background:var(--error)" title="Expired"></div>
+            </div>
+            <div class="flex flex-wrap justify-between gap-2 text-xs font-mono tabular-nums text-[var(--muted-foreground)]">
+              <span>Rem: <strong class="text-[var(--foreground)]">${g.remaining.toLocaleString()}</strong></span>
+              <span>Resv: ${g.reserved.toLocaleString()}</span>
+              <span>Settled: ${g.settled.toLocaleString()}</span>
+              <span>Expired: ${g.expired.toLocaleString()}</span>
+              <span>Init: ${g.initial.toLocaleString()}</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      // 2. Render In-Flight Reservations
+      const ic = document.getElementById('inflight-container');
+      document.getElementById('inflight-count').textContent = `${fefoState.inFlight.length} open`;
+      document.getElementById('btn-fefo-settle').disabled = fefoState.inFlight.length === 0;
+
+      if (fefoState.inFlight.length === 0) {
+        ic.innerHTML = '<div class="py-4 text-center text-[var(--muted-foreground)]">No open reservations.</div>';
+      } else {
+        ic.innerHTML = fefoState.inFlight.map(r => `
+          <div class="p-2.5 rounded-md border border-[var(--card-border)] space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-mono font-semibold text-[var(--foreground)]">${r.reqId}</span>
+              <span class="font-mono text-[var(--warning)]">${r.totalReserved.toLocaleString()} tok</span>
+            </div>
+            <div class="font-mono text-xs text-[var(--muted-foreground)]">
+              Slices: ${r.slices.map(s => `${s.grantId}(${s.amount.toLocaleString()})`).join(' → ')}
+            </div>
+            <button data-settle="${r.reqId}" class="w-full text-xs font-semibold py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 cursor-pointer">
+              Settle at ${r.actualPct}% (${Math.round(r.totalReserved * r.actualPct / 100).toLocaleString()} tok)
+            </button>
+          </div>
+        `).join('');
+        ic.querySelectorAll('[data-settle]').forEach(btn => {
+          btn.addEventListener('click', () => fefoSettle(btn.dataset.settle));
+        });
+      }
+
+      // 3. Zero-Drift Invariant Check
+      let totalInit = 0, totalAccounted = 0;
+      fefoState.grants.forEach(g => {
+        totalInit += g.initial;
+        totalAccounted += (g.settled + g.reserved + g.remaining + g.expired);
+      });
+      const drift = totalInit - totalAccounted;
+      const invVal = document.getElementById('fefo-invariant-val');
+      invVal.textContent = `DRIFT: ${drift} tok (${drift === 0 ? 'PASS' : 'FAIL'})`;
+
+      // 4. Ledger Table (top 14 entries)
+      const tbody = document.getElementById('ledger-tbody');
+      const eventStyle = {
+        GRANT: 'text-[var(--success)]',
+        RESERVE: 'text-[var(--warning)]',
+        SETTLE: 'text-[var(--chart-1)]',
+        RELEASE: 'text-[var(--chart-2)]',
+        EXPIRE: 'text-[var(--error)]'
+      };
+      tbody.innerHTML = fefoState.ledger.slice(0, 14).map(e => `
+        <tr>
+          <td class="py-1.5 pr-3 text-[var(--muted-foreground)]">${e.time}</td>
+          <td class="py-1.5 pr-3 text-[var(--foreground)]">${e.reqId}</td>
+          <td class="py-1.5 pr-3 font-semibold text-[var(--foreground)]">${e.grantId}</td>
+          <td class="py-1.5 pr-3 font-semibold ${eventStyle[e.event] || ''}">${e.event}</td>
+          <td class="py-1.5 pr-3 text-right tabular-nums text-[var(--foreground)]">${e.delta}</td>
+          <td class="py-1.5 font-sans text-[var(--muted-foreground)]">${e.note}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== EVENT WIRING ====================
+    function switchTab(tab) {
+      activeTab = tab;
+      const pShaper = document.getElementById('panel-shaper');
+      const pFefo = document.getElementById('panel-fefo');
+      const tShaper = document.getElementById('tab-shaper');
+      const tFefo = document.getElementById('tab-fefo');
+
+      const activeCls = 'text-xs font-semibold px-3.5 py-2 rounded-md transition cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]';
+      const inactiveCls = 'text-xs font-semibold px-3.5 py-2 rounded-md transition cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--foreground)]';
+
+      if (tab === 'shaper') {
+        pShaper.classList.remove('hidden');
+        pFefo.classList.add('hidden');
+        tShaper.className = activeCls;
+        tFefo.className = inactiveCls;
+        requestAnimationFrame(drawShaperCharts);
+      } else {
+        pFefo.classList.remove('hidden');
+        pShaper.classList.add('hidden');
+        tFefo.className = activeCls;
+        tShaper.className = inactiveCls;
+        renderFefo();
+      }
+    }
+
+    document.getElementById('tab-shaper').addEventListener('click', () => switchTab('shaper'));
+    document.getElementById('tab-fefo').addEventListener('click', () => switchTab('fefo'));
+
+    document.getElementById('btn-pause').addEventListener('click', (e) => {
+      isPaused = !isPaused;
+      e.target.textContent = isPaused ? 'Resume Sim' : 'Pause Sim';
+    });
+
+    document.getElementById('btn-reset-all').addEventListener('click', () => {
+      resetShaper();
+      resetFefo();
+      drawShaperCharts();
+    });
+
+    document.getElementById('mode-protected').addEventListener('click', () => {
+      shaperState.mode = 'protected';
+      syncModeUI();
+    });
+    document.getElementById('mode-naive').addEventListener('click', () => {
+      shaperState.mode = 'naive';
+      shaperState.naiveBucket = NAIVE_WINDOW_MAX;
+      shaperState.naiveWindowAgeSec = 0;
+      syncModeUI();
+    });
+
+    document.getElementById('btn-p2-spike').addEventListener('click', () => {
+      shaperState.p2SpikeTicks = 24; // 12 seconds
+    });
+    document.getElementById('btn-p0-surge').addEventListener('click', () => {
+      shaperState.p0SurgeTicks = 16; // 8 seconds
+    });
+
+    ['p0', 'p1', 'p2'].forEach(tier => {
+      document.getElementById(`slider-${tier}`).addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        shaperState[`${tier}Rate`] = val;
+        document.getElementById(`val-${tier}`).textContent = `${val.toLocaleString()} tok/s`;
+      });
+    });
+
+    function updateFefoSliders() {
+      const r = Number(document.getElementById('slider-resv').value);
+      const p = Number(document.getElementById('slider-actual-pct').value);
+      document.getElementById('val-resv').textContent = `${r.toLocaleString()} tok`;
+      document.getElementById('val-actual-pct').textContent = `${p}% (${Math.round(r * p / 100).toLocaleString()} tok)`;
+    }
+    document.getElementById('slider-resv').addEventListener('input', updateFefoSliders);
+    document.getElementById('slider-actual-pct').addEventListener('input', updateFefoSliders);
+
+    document.getElementById('btn-fefo-reserve').addEventListener('click', () => {
+      fefoReserve(Number(document.getElementById('slider-resv').value));
+    });
+    document.getElementById('btn-fefo-settle').addEventListener('click', () => fefoSettle());
+
+    document.getElementById('btn-fefo-add-promo').addEventListener('click', () => {
+      const id = `G${grantCounter++}`;
+      fefoState.grants.push({
+        id, label: 'Flash Promo', initial: 8000, remaining: 8000, reserved: 0, settled: 0, expired: 0, ttlSec: 25, isExpired: false
+      });
+      fefoState.ledger.unshift({
+        time: nowLabel(), reqId: 'PROMO', grantId: id, event: 'GRANT',
+        delta: '+8,000', note: 'New Flash Promo (25s TTL — jumps to front of FEFO!)'
+      });
+      renderFefo();
+    });
+
+    document.getElementById('btn-fefo-midflight').addEventListener('click', () => {
+      // Create a fresh 2-second promo grant, reserve 6,000 from it, wait 3s so it expires mid-flight, then settle at 60%
+      const id = `G${grantCounter++}`;
+      fefoState.grants.push({
+        id, label: 'Expiring Promo', initial: 6000, remaining: 6000, reserved: 0, settled: 0, expired: 0, ttlSec: 2.5, isExpired: false
+      });
+      fefoState.ledger.unshift({
+        time: nowLabel(), reqId: 'DEMO', grantId: id, event: 'GRANT',
+        delta: '+6,000', note: 'Demo grant with 2.5s TTL for mid-flight expiry test'
+      });
+      const resv = fefoReserve(6000, 60);
+      if (!resv) return;
+      document.getElementById('fefo-feedback').innerHTML =
+        `<strong>Mid-Flight Expiry Demo Running:</strong> Reserved 6,000 tok on <code>${id}</code> (2.5s left). Streaming for 3.5s so <code>${id}</code> expires mid-flight before settling at 60%...`;
+      setTimeout(() => {
+        fefoSettle(resv.reqId);
+      }, 3500);
+    });
+
+    document.getElementById('btn-fefo-reset').addEventListener('click', resetFefo);
+
+    window.addEventListener('themechange', drawShaperCharts);
+    window.addEventListener('resize', drawShaperCharts);
+
+    // ==================== BOOT ====================
+    resetShaper();
+    resetFefo();
+    drawShaperCharts();
+    setInterval(() => {
+      if (!isPaused) {
+        tickShaper();
+        tickFefo();
+      }
+    }, 500);
+  </script>
+</body>
+</html>
