@@ -1,30 +1,94 @@
 # token-ledger-gateway
 
-> **Note:** This is a **self-learning system design & engineering project** exploring production-grade LLM infrastructure patterns. We are starting with the core architecture and design docs, and will soon make it **more interactive** (live traffic-spike simulator, FEFO credit burn-down visualizer, and runnable demos).
-
-A reference architecture and prototype for a centralized LLM inference gateway in a Hong Kong financial group—combining **priority-aware TPM traffic shaping** with **FEFO (First-Expiring, First-Out) token credit accounting**.
+> **About this project:** A **self-learning project** demonstrating how a Hong Kong financial group can safely share one central AI engine across multiple business units—**keeping VIP client conversations fast** while **making sure promotional AI credits never go to waste**. Includes a clickable **Interactive Simulator** designed for senior management and a working **fail-safe backend demo** that runs with zero API keys.
 
 ---
 
-## Goal & Problem Statement
+## The Business Challenge (In Plain English)
 
-A financial group shares a single GPU cluster / upstream LLM API pool (with a strict **Tokens-Per-Minute (TPM)** ceiling) across three internal lines of business:
+Imagine three departments inside a Hong Kong financial group sharing **one central AI platform** with a fixed speed limit:
 
-| Tier | Line of Business | Workload Pattern | Execution Lane | Objective |
-| :--- | :--- | :--- | :--- | :--- |
-| **P0** | Wealth Advisory | Interactive streaming | Sync Fast Path | Strict TTFT & TPOT latency SLOs; zero degradation from lower tiers |
-| **P1** | Retail Support | Interactive streaming | Sync Fast Path | Low interactive latency; graceful degradation under heavy load |
-| **P2** | Compliance Back-Office | Batch document ingestion | Async Batch Queue | High throughput, latency-tolerant; never starves P0 |
+| Priority | Department | What They Do | What Matters Most |
+| :---: | :--- | :--- | :--- |
+| **VIP (P0)** | **Wealth Advisory** | Live client portfolio meetings & Q&A | **Instant answers (< 0.8 seconds).** Any slowdown hurts client trust. |
+| **Standard (P1)** | **Retail Support** | Customer service live chat | **Fast replies**, graceful slowdown only during extreme peaks. |
+| **Background (P2)** | **Compliance Back-Office** | Overnight / bulk PDF document scanning | **Complete every document reliably**—a few extra seconds of waiting doesn't matter. |
 
-### What this project solves
-1. **Zero P0 Degradation Under P2 Spikes:** Physically separate P0/P1 (synchronous streaming) from P2 (asynchronous buffered batching + pacing), backed by sub-minute TPM buckets, hierarchical priority reservations, and closed-loop TTFT latency shedding.
-2. **Strict FEFO Credit Consumption:** Customers purchase monthly and promotional token grants with different expiration dates. Every request reserves `prompt_tokens + max_tokens` across earliest-expiring grants first, settles actual usage on completion, and refunds unused tokens in **reverse FEFO order** (later-expiring grants refunded first) with an immutable audit trail.
+Without smart traffic control and accounting, two expensive problems happen every week:
+
+1. **The "Traffic Jam" Problem:** Compliance uploads thousands of PDFs at once, saturating the shared AI engine. Suddenly, **Wealth Advisors sitting in front of VIP clients experience 3-second delays or error screens.**
+2. **The "Wasted Voucher" Problem:** The bank holds both **short-term promotional credits** (expiring soon) and **monthly subscription credits**. If requests spend the wrong bucket—or refund unused estimates to the wrong bucket—promotional credits expire unused while paid plans get drained early, and Finance cannot reconcile the bill.
 
 ---
 
-## High-Level Architecture
+## Our Two Business Safeguards
 
-See [docs/architecture.md](./docs/architecture.md) for the full design rationale and open questions.
+### Safeguard 1: The Express Highway Lane (VIP Speed Protection)
+
+Instead of letting bulk PDFs crowd the same lane as live client chats, the gateway introduces three simple rules:
+- **A Polite Waiting Room for Bulk Jobs:** Compliance uploads enter a durable waiting room (`202 Accepted`) instead of competing directly with live advisors. Nothing is ever dropped—even if the AI vendor temporarily hiccups, jobs retry automatically and report clear status.
+- **The 70% Rule (Borrow Idle Capacity Safely):** When the bank is quiet (e.g., 2:00 AM), Compliance automatically uses up to 70% of the AI engine for fast scanning. The instant live client traffic pushes total load above 70%, Compliance pauses politely so Wealth Advisors always have a wide-open express lane.
+- **Automatic Cruise Control:** If VIP Advisor wait time ever creeps above 0.5 seconds (or the AI vendor sends a busy warning), the gateway instantly cuts Compliance speed in half within 1 second.
+
+#### Visual Proof: Before vs. After During a Compliance Bulk Upload
+
+**BEFORE (Unprotected Shared Pool):** Compliance's bulk upload overwhelms the shared quota. VIP Advisor wait time rockets to **2,971 ms** (nearly 4× slower than the 800 ms target) and VIP Advisors get **13 error screens**.
+
+![Before — Unprotected Shared AI Pool](./docs/images/demo-1-unprotected-problem.png)
+
+**AFTER (Protected Express Lane ON):** Under the **exact same Compliance surge**, bulk PDFs wait safely in the Compliance Waiting Room (`198,210 tokens` buffered). VIP Advisor wait time stays green and flat at **356 ms** with **zero errors**.
+
+![After — Protected Express Lane Gateway](./docs/images/demo-2-protected-solution.png)
+
+---
+
+### Safeguard 2: The Milk Carton + Hotel Deposit Rule (Smart Credit Spending)
+
+Because nobody knows how long an AI answer will be until it finishes writing, our financial ledger works like a **grocery store + hotel deposit**:
+
+1. **Milk Carton Rule (Soonest-Expiring First / FEFO):** Just as a store sells milk expiring tomorrow before next month's carton, every request automatically spends **soonest-expiring promotional vouchers first**, then Monthly plans, then Annual reserves.
+2. **Smart Hotel Deposit Refund (Reverse-FEFO):** Before the AI starts replying, the gateway places a temporary deposit hold for the maximum expected length. When the reply finishes shorter than expected, the unused deposit is refunded to the **longer-life Monthly plan first**—so the expiring Promotional voucher stays 100% used!
+3. **Audit-Ready Books (Zero Drift):** If a voucher expires while a request is already running, tokens actually used are honored, while any unused refund is cleanly recorded as `EXPIRED` (never resurrected). Every single token is logged in a permanent PostgreSQL financial audit trail where `Total Granted == Spent + Held + Available + Expired` (`DRIFT: 0`).
+
+#### Visual Proof: Smart Voucher Spending & Zero-Drift Financial Audit Log
+
+Below, request `req_001` held `15,000` tokens across **G1 Promo Voucher (`12,000`)** and **G2 Monthly Plan (`3,000`)**, used `12,750` tokens, and automatically refunded all `2,250` unused tokens back to **G2 Monthly**—leaving **G1 Promo 100% utilized** with `DRIFT: 0 tok (AUDIT PASS)`:
+
+![Smart Credit Spending and Financial Audit Log](./docs/images/demo-3-fefo-smart-spending.png)
+
+---
+
+## Executive Summary of Outcomes
+
+| Business Metric | Without Gateway | With `token-ledger-gateway` |
+| :--- | :--- | :--- |
+| **VIP Wealth Advisor Speed (during bulk uploads)** | Spikes to **2,900+ ms** (Client complaints) | Stays flat at **~350 ms** (Well under 800 ms target) |
+| **VIP Error Rate During Spikes** | Frequent busy errors (`429`) | **0 VIP errors** |
+| **Compliance Bulk Uploads** | Can fail silently or time out | Safely buffered in durable queue with auto-retry & live status tracking |
+| **Promotional Credit Utilization** | Often expires unused due to wrong order/refunds | **100% earliest-expiring first** with smart reverse refund |
+| **Finance & HK Compliance Audit** | Manual spreadsheets & drift | **Immutable append-only ledger** (`DRIFT: 0 tokens`) |
+
+---
+
+## Try the Interactive Demo (No Technical Setup Needed!)
+
+1. Download or clone this repository and double-click **[simulator/index.html](./simulator/index.html)** in any web browser.
+2. Click the **3 Guided 1-Click Demos** at the top of the screen:
+   - **Demo 1:** Watch an unprotected Compliance upload slow down VIP Advisors.
+   - **Demo 2:** Turn Protection ON and watch VIP speed stay flat and green.
+   - **Demo 3:** Watch a promotional voucher drain first while unused deposits refund back to the Monthly plan.
+
+---
+
+<details>
+<summary><strong>For Engineering &amp; Architecture Teams (System Diagram, Tech Stack, Live Backend Demo &amp; Tests)</strong></summary>
+
+### Architecture Overview
+
+Full technical deep dives:
+- [Step 1 — High-Level Architecture & Lane Isolation](./docs/architecture.md)
+- [Step 2 — Sub-Minute TPM Traffic Shaping, AIMD & Output Token Metering](./docs/traffic-shaping.md)
+- [Step 3 — FEFO Credit Ledger Schema, Atomic Lua & Mid-Flight Expiry](./docs/fefo-ledger.md)
 
 ```mermaid
 flowchart TB
@@ -35,127 +99,82 @@ flowchart TB
     end
 
     subgraph Ingress["Gateway Edge & Lane Isolation"]
-        GW["API Gateway (Auth, Tokenize Prompt, Assign request_id)"]
-        FAST["Interactive Fast Path (P0 / P1 Sync Stream)"]
-        BQ["Durable Batch Queue (P2 Async Buffer)"]
-        PACER["P2 Batch Pacer & Worker Pool"]
+        GW["API Gateway (Auth, Tokenize, request_id)"]
+        FAST["Interactive Fast Path (P0 / P1 Sync)"]
+        BQ["Durable P2 Redis Stream + Retry/DLQ"]
+        PACER["P2 Batch Pacer & Worker"]
     end
 
-    subgraph TrafficControl["Control Plane A: Traffic Shaping & Pool Protection"]
-        SHAPER["Priority TPM & Concurrency Shaper (Redis / Sub-minute Buckets)"]
-        ADAPT["Adaptive Load Shedder (TTFT p99 & Queue-Depth Feedback)"]
+    subgraph TrafficControl["Control Plane A: Traffic Shaping"]
+        SHAPER["Sub-Minute TPM & Concurrency Shaper (Redis Lua)"]
+        ADAPT["AIMD Latency & 429 Controller"]
     end
 
     subgraph CreditControl["Control Plane B: FEFO Credit Accounting"]
-        HOT_FEFO["Hot-Path FEFO Engine (Redis + Lua Atomic Reserve/Settle)"]
-        REAPER["Reservation Reaper (Crash / Timeout Cleanup)"]
-        LEDGER[("Durable Financial Ledger (PostgreSQL Append-Only Audit)")]
+        HOT_FEFO["Atomic FEFO Engine (Redis + Lua)"]
+        REAPER["Crash/Timeout Reservation Reaper"]
+        LEDGER[("Durable Financial Ledger (PostgreSQL)")]
     end
 
-    subgraph Inference["Shared Inference Backend"]
-        ROUTER["Inference Router & Usage Meter"]
-        POOL["Shared GPU Cluster / Upstream LLM APIs (Strict TPM Ceiling)"]
+    subgraph Inference["Shared Inference Pool"]
+        ROUTER["OpenAI-Compatible Router (Groq / Sample Mock)"]
     end
 
     P0 --> GW
     P1 --> GW
     P2 --> GW
-
     GW -->|"P0 / P1"| FAST
-    GW -->|"P2 (202 Accepted)"| BQ
+    GW -->|"P2 (202 + /v1/jobs/{id})"| BQ
     BQ --> PACER
 
-    FAST -->|"1. Admit (TPM + Concurrency)"| SHAPER
-    FAST -->|"2. Reserve FEFO (prompt + max_tokens)"| HOT_FEFO
-    PACER -->|"1. Poll Spare Capacity"| SHAPER
-    PACER -->|"2. Reserve FEFO"| HOT_FEFO
-
-    FAST -->|"3. Stream Inference"| ROUTER
-    PACER -->|"3. Execute Batch"| ROUTER
-    ROUTER --> POOL
-
-    ROUTER -->|"4. Actual Usage (Settle + Reverse-FEFO Refund)"| HOT_FEFO
-    ROUTER -->|"4. Reconcile Actual TPM"| SHAPER
-    ROUTER -.->|"TTFT / Queue / 429 Telemetry"| ADAPT
-    ADAPT -.->|"Dynamic P2 Throttle / Pause"| SHAPER
-
-    HOT_FEFO -.->|"Async Idempotent Events (Outbox / Stream)"| LEDGER
-    REAPER -->|"Expire Leaked Reservations"| HOT_FEFO
+    FAST --> SHAPER
+    FAST --> HOT_FEFO
+    PACER --> SHAPER
+    PACER --> HOT_FEFO
+    FAST --> ROUTER
+    PACER --> ROUTER
+    ROUTER -.->|"Latency / 429"| ADAPT
+    ADAPT -.->|"Dynamic P2 Cap"| SHAPER
+    HOT_FEFO -.->|"Redis Streams (ACK after COMMIT)"| LEDGER
+    REAPER --> HOT_FEFO
 ```
 
----
+### Tech Stack
+- **Gateway, Pacer & Sink:** Go (`cmd/gateway`, `internal/shaper`, `internal/fefo`, `internal/batch`, `internal/pgsink`, `internal/upstream`)
+- **Hot-Path Atomicity:** Redis 7 (AOF) + embedded Lua scripts (`scripts/lua/`)
+- **Durable Financial Audit Ledger:** PostgreSQL 16 (`db/migrations/001_init_ledger.sql`)
+- **Upstream LLM:** OpenAI-compatible client preconfigured for **Groq Free Tier** (`llama-3.1-8b-instant`) with built-in **zero-API-key sample HK finance mode** and fail-safe `429`/`503` fault injection.
 
-## Expected Tech Stack
+### Quick Start (Run Tests & Live Fail-Safe Demo)
 
-*(Planned stack as we iterate from design to an interactive prototype)*
-
-| Layer | Expected Technology | Role |
-| :--- | :--- | :--- |
-| **Gateway & Pacer** | **Go** (or **TypeScript / Node.js**) | Low-latency streaming proxy, P0/P1 fast path, P2 batch pacer |
-| **Hot-Path State & Shaping** | **Redis + Lua scripts** | Sub-minute TPM token buckets, concurrency caps, atomic FEFO reserve/settle |
-| **Async Batch Queue** | **Redis Streams** / **Kafka** | Durable buffer decoupling P2 batch ingestion from P0/P1 |
-| **Financial Ledger** | **PostgreSQL** | Append-only audit log (`RESERVE`, `SETTLE`, `RELEASE`, `EXPIRE`) & reconciliation |
-| **Interactive Playground (Soon)** | **Web UI (HTML/JS or React)** | Live P2 spike simulator, real-time P0 TTFT charts, and FEFO grant burn-down explorer |
-| **Observability & Load Testing** | **Prometheus / Grafana** & **k6** | Per-tier TTFT p99, shed rates, ledger drift checks |
-
----
-
-## Roadmap
-
-- [x] **Step 1:** High-level architecture & sync/async lane isolation ([docs/architecture.md](./docs/architecture.md))
-- [x] **Step 2:** Deep dive — Traffic Shaper & sub-minute TPM reservation math ([docs/traffic-shaping.md](./docs/traffic-shaping.md))
-- [x] **Step 3:** Deep dive — FEFO credit ledger schema, Lua scripts & mid-flight expiry edge cases ([docs/fefo-ledger.md](./docs/fefo-ledger.md))
-- [x] **Step 4:** Interactive web simulator (trigger P2 spikes, watch P0 latency stay flat & FEFO grants drain in real time) ([simulator/index.html](./simulator/index.html))
-- [x] **Step 5:** Runnable prototype with Redis + PostgreSQL and failure-injection tests ([cmd/gateway/main.go](./cmd/gateway/main.go), [scripts/lua/](./scripts/lua/), [db/migrations/](./db/migrations/))
-
----
-
-## Quick Start
-
-### 1. Run Unit, Concurrency (`-race`) & Failure-Injection Tests (No Docker Required)
-Runs all embedded Redis Lua scripts (`tpm_admit.lua`, `tpm_reconcile.lua`, `fefo_reserve.lua`, `fefo_settle.lua`) against `miniredis`:
-
+**1. Run all 17 unit, concurrency (`-race`) & failure-injection tests (no Docker needed):**
 ```bash
 go test -v -race ./...
 ```
 
-### 2. Run the Live Demo with Groq (Free Tier) + Redis + PostgreSQL
-
+**2. Run the full live stack (Redis + PostgreSQL + Gateway) with zero API key needed:**
 ```bash
-docker compose up -d
+docker compose up -d --wait
 
-# Set your free Groq API key (omit GROQ_API_KEY to run in mock mode)
-export GROQ_API_KEY="gsk_your_free_key_here"
-export GATEWAY_PROFILE="groq-free"      # Tunes TPM ceiling to Groq's ~7.2k TPM free tier
-export GROQ_MODEL="llama-3.1-8b-instant" # Or any Groq-hosted open model
-export DATABASE_URL="postgres://gateway:gateway_dev_password@localhost:5432/token_ledger?sslmode=disable"
+# Terminal 1: Start gateway (omit GROQ_API_KEY for sample finance mode + fail-safe testing)
+DATABASE_URL="postgres://gateway:gateway_dev_password@localhost:5432/token_ledger?sslmode=disable" \
+  GATEWAY_PROFILE="groq-free" \
+  go run ./cmd/gateway
 
-go run ./cmd/gateway
+# Terminal 2: Run automated E2E demo (P0 Reverse-FEFO + P2 durable queue + 429 fail-safe + Postgres audit check)
+./scripts/demo_e2e.sh
 ```
 
-Seed two FEFO credit grants (soonest-expiring Promo `G1` + Monthly `G2`), send a P0 Wealth prompt, and test an async P2 Compliance job:
+*(To switch from sample finance responses to live Groq Free Tier inference, simply `export GROQ_API_KEY="gsk_your_key"` before running `go run ./cmd/gateway`.)*
 
-```bash
-# 1. Seed Promo G1 (200 tokens, expires in 120s) & Monthly G2 (50,000 tokens, expires in 3600s)
-curl -s -X POST http://localhost:8080/v1/grants -d '{"grant_id":"G1","tenant_id":"hk_wealth","grant_type":"PROMO","initial_tokens":200,"ttl_seconds":120}'
-curl -s -X POST http://localhost:8080/v1/grants -d '{"grant_id":"G2","tenant_id":"hk_wealth","grant_type":"MONTHLY","initial_tokens":50000,"ttl_seconds":3600}'
+### Project Progress
+- [x] **Step 1:** High-level architecture & sync/async lane isolation ([docs/architecture.md](./docs/architecture.md))
+- [x] **Step 2:** Traffic Shaper, sub-minute TPM math & output token metering ([docs/traffic-shaping.md](./docs/traffic-shaping.md))
+- [x] **Step 3:** FEFO credit ledger schema, Lua scripts & mid-flight expiry ([docs/fefo-ledger.md](./docs/fefo-ledger.md))
+- [x] **Step 4:** Executive-friendly interactive web simulator ([simulator/index.html](./simulator/index.html))
+- [x] **Step 5:** Runnable Go prototype with Redis Streams P2 Retry/DLQ, PostgreSQL ledger sink, Groq integration & no-API-key fail-safe demo ([scripts/demo_e2e.sh](./scripts/demo_e2e.sh))
 
-# 2. Send a P0 Wealth Advisory request to Groq (reserves across G1+G2, settles real Groq usage with Reverse-FEFO refund!)
-curl -s -X POST http://localhost:8080/v1/chat/completions \
-  -d '{"tenant_id":"hk_wealth","tier":"P0","max_tokens":300,"messages":[{"role":"user","content":"Summarize key risks in Hong Kong bond yields in 2 sentences."}]}' | jq .
-
-# 3. Enqueue a durable P2 Compliance batch job (Redis Streams + Retry/DLQ) & poll its status
-curl -s -X POST http://localhost:8080/v1/chat/completions \
-  -d '{"request_id":"p2_doc_1","tenant_id":"hk_wealth","tier":"P2","max_tokens":200,"messages":[{"role":"user","content":"Extract AML risk keywords from this filing."}]}' | jq .
-curl -s http://localhost:8080/v1/jobs/p2_doc_1 | jq .
-
-# 4. Inspect G1 & G2 balances (G1 stays consumed; unused tokens refunded to G2!)
-curl -s "http://localhost:8080/v1/grants?tenant_id=hk_wealth&grant_id=G1" | jq .
-curl -s "http://localhost:8080/v1/grants?tenant_id=hk_wealth&grant_id=G2" | jq .
-```
-
-### 3. Open the Interactive Executive & Technical Simulator
-Open [simulator/index.html](./simulator/index.html) directly in any browser (or host via GitHub Pages).
+</details>
 
 ---
 
