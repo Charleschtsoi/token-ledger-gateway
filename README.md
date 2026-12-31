@@ -119,11 +119,33 @@ Runs all embedded Redis Lua scripts (`tpm_admit.lua`, `tpm_reconcile.lua`, `fefo
 go test -v -race ./...
 ```
 
-### 2. Run the Full Local Stack (Redis AOF + PostgreSQL + Gateway)
+### 2. Run the Live Demo with Groq (Free Tier) + Redis + PostgreSQL
 
 ```bash
 docker compose up -d
+
+# Set your free Groq API key (omit GROQ_API_KEY to run in mock mode)
+export GROQ_API_KEY="gsk_your_free_key_here"
+export GATEWAY_PROFILE="groq-free"      # Tunes TPM ceiling to Groq's ~7.2k TPM free tier
+export GROQ_MODEL="llama-3.1-8b-instant" # Or any Groq-hosted open model
+
 go run ./cmd/gateway
+```
+
+Seed two FEFO credit grants (soonest-expiring Promo `G1` + Monthly `G2`) and send a real P0 Wealth Advisory prompt:
+
+```bash
+# 1. Seed Promo G1 (200 tokens, expires in 120s) & Monthly G2 (50,000 tokens, expires in 3600s)
+curl -s -X POST http://localhost:8080/v1/grants -d '{"grant_id":"G1","tenant_id":"hk_wealth","grant_type":"PROMO","initial_tokens":200,"ttl_seconds":120}'
+curl -s -X POST http://localhost:8080/v1/grants -d '{"grant_id":"G2","tenant_id":"hk_wealth","grant_type":"MONTHLY","initial_tokens":50000,"ttl_seconds":3600}'
+
+# 2. Send a P0 Wealth Advisory request to Groq (reserves across G1+G2, settles real Groq usage with Reverse-FEFO refund!)
+curl -s -X POST http://localhost:8080/v1/chat/completions \
+  -d '{"tenant_id":"hk_wealth","tier":"P0","max_tokens":300,"messages":[{"role":"user","content":"Summarize key risks in Hong Kong bond yields in 2 sentences."}]}' | jq .
+
+# 3. Inspect G1 & G2 balances (G1 stays consumed; unused tokens refunded to G2!)
+curl -s "http://localhost:8080/v1/grants?tenant_id=hk_wealth&grant_id=G1" | jq .
+curl -s "http://localhost:8080/v1/grants?tenant_id=hk_wealth&grant_id=G2" | jq .
 ```
 
 ### 3. Open the Interactive Executive & Technical Simulator
