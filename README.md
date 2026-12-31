@@ -106,7 +106,28 @@ flowchart TB
 - [x] **Step 2:** Deep dive — Traffic Shaper & sub-minute TPM reservation math ([docs/traffic-shaping.md](./docs/traffic-shaping.md))
 - [x] **Step 3:** Deep dive — FEFO credit ledger schema, Lua scripts & mid-flight expiry edge cases ([docs/fefo-ledger.md](./docs/fefo-ledger.md))
 - [x] **Step 4:** Interactive web simulator (trigger P2 spikes, watch P0 latency stay flat & FEFO grants drain in real time) ([simulator/index.html](./simulator/index.html))
-- [ ] **Step 5:** Runnable prototype with Redis + PostgreSQL and failure-injection tests
+- [x] **Step 5:** Runnable prototype with Redis + PostgreSQL and failure-injection tests ([cmd/gateway/main.go](./cmd/gateway/main.go), [scripts/lua/](./scripts/lua/), [db/migrations/](./db/migrations/))
+
+---
+
+## Quick Start
+
+### 1. Run Unit, Concurrency (`-race`) & Failure-Injection Tests (No Docker Required)
+Runs all embedded Redis Lua scripts (`tpm_admit.lua`, `tpm_reconcile.lua`, `fefo_reserve.lua`, `fefo_settle.lua`) against `miniredis`:
+
+```bash
+go test -v -race ./...
+```
+
+### 2. Run the Full Local Stack (Redis AOF + PostgreSQL + Gateway)
+
+```bash
+docker compose up -d
+go run ./cmd/gateway
+```
+
+### 3. Open the Interactive Executive & Technical Simulator
+Open [simulator/index.html](./simulator/index.html) directly in any browser (or host via GitHub Pages).
 
 ---
 
