@@ -38,8 +38,9 @@ type Job struct {
 	Model        string             `json:"model,omitempty"`
 	Messages     []upstream.Message `json:"messages"`
 	PromptTokens int64              `json:"prompt_tokens,omitempty"`
-	MaxTokens    int64              `json:"max_tokens,omitempty"`
-	Attempt      int                `json:"attempt"`
+	MaxTokens     int64              `json:"max_tokens,omitempty"`
+	SimulateError string             `json:"simulate_error,omitempty"`
+	Attempt       int                `json:"attempt"`
 	MaxAttempts  int                `json:"max_attempts"`
 	NotBeforeMs  int64              `json:"not_before_ms,omitempty"`
 }
@@ -187,8 +188,10 @@ func (q *Queue) RequeueOrDLQ(ctx context.Context, msgID string, job Job, reason 
 	}
 
 	if deferredForThrottle {
-		// Polite watermark deferral: keep attempt count unchanged and re-enqueue
-		job.NotBeforeMs = nowMs + 500
+		// Polite watermark deferral: keep attempt count unchanged and preserve any existing future backoff deadline
+		if job.NotBeforeMs <= nowMs {
+			job.NotBeforeMs = nowMs + 500
+		}
 		payload, _ := json.Marshal(job)
 		pipe := q.rdb.Pipeline()
 		pipe.XAck(ctx, StreamKey, ConsumerGroup, msgID)
@@ -196,11 +199,14 @@ func (q *Queue) RequeueOrDLQ(ctx context.Context, msgID string, job Job, reason 
 			Stream: StreamKey,
 			Values: map[string]any{"request_id": job.RequestID, "payload": string(payload)},
 		})
-		pipe.HSet(ctx, jobKey(job.RequestID), map[string]any{
-			"status":        string(StatusQueued),
-			"last_error":    reason,
+		updates := map[string]any{
 			"updated_at_ms": nowMs,
-		})
+		}
+		if reason != "backoff_pending" {
+			updates["status"] = string(StatusQueued)
+			updates["last_error"] = reason
+		}
+		pipe.HSet(ctx, jobKey(job.RequestID), updates)
 		_, err := pipe.Exec(ctx)
 		return StatusQueued, err
 	}

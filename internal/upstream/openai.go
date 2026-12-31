@@ -42,9 +42,10 @@ type Message struct {
 }
 
 type ChatRequest struct {
-	Model     string    `json:"model,omitempty"`
-	Messages  []Message `json:"messages"`
-	MaxTokens int64     `json:"max_tokens,omitempty"`
+	Model         string    `json:"model,omitempty"`
+	Messages      []Message `json:"messages"`
+	MaxTokens     int64     `json:"max_tokens,omitempty"`
+	SimulateError string    `json:"simulate_error,omitempty"` // Mock-only fail-safe testing: "429" | "503"
 }
 
 type Usage struct {
@@ -93,10 +94,17 @@ func (c *Client) Complete(ctx context.Context, req ChatRequest, fallbackPromptTo
 		maxTok = 256
 	}
 
-	// Fallback mock mode when no GROQ_API_KEY is configured
+	// Fallback mock / sample-data mode when no GROQ_API_KEY is configured
 	if c.IsMock() {
 		start := time.Now()
-		compTok := int64(float64(maxTok) * 0.60)
+		if req.SimulateError == "429" {
+			return ChatResult{LatencyMs: 620, Mocked: true}, fmt.Errorf("%w: simulated upstream TPM 429", ErrRateLimited)
+		}
+		if req.SimulateError == "503" {
+			return ChatResult{LatencyMs: 900, Mocked: true}, fmt.Errorf("upstream HTTP 503: simulated GPU pool unavailable")
+		}
+
+		compTok := int64(float64(maxTok) * 0.55)
 		if compTok < 1 {
 			compTok = 1
 		}
@@ -104,9 +112,13 @@ func (c *Client) Complete(ctx context.Context, req ChatRequest, fallbackPromptTo
 		if promptTok <= 0 {
 			promptTok = EstimatePromptTokens(req.Messages)
 		}
+		sampleContent := "[Sample HK Finance Output] Hong Kong Exchange Fund yields remain anchored to US Treasury curves under the Linked Exchange Rate System; key risks include Fed rate path volatility and mainland credit spreads."
+		if len(req.Messages) > 0 && strings.Contains(strings.ToLower(req.Messages[len(req.Messages)-1].Content), "aml") {
+			sampleContent = "[Sample Compliance Scan] Extracted 0 high-risk sanctions hits; 2 PEP review flags queued for Level-2 compliance analyst sign-off."
+		}
 		return ChatResult{
-			Model:   model + " (mock)",
-			Content: "[mock response — set GROQ_API_KEY to call real Groq API]",
+			Model:   model + " (sample-mock)",
+			Content: sampleContent,
 			Usage: Usage{
 				PromptTokens:     promptTok,
 				CompletionTokens: compTok,

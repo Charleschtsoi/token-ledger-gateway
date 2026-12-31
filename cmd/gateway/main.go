@@ -26,8 +26,9 @@ type completionRequest struct {
 	Model        string             `json:"model,omitempty"`
 	Messages     []upstream.Message `json:"messages"`
 	PromptTokens int64              `json:"prompt_tokens,omitempty"`
-	MaxTokens    int64              `json:"max_tokens,omitempty"`
-	MaxAttempts  int                `json:"max_attempts,omitempty"`
+	MaxTokens     int64              `json:"max_tokens,omitempty"`
+	MaxAttempts   int                `json:"max_attempts,omitempty"`
+	SimulateError string             `json:"simulate_error,omitempty"`
 }
 
 type grantRequest struct {
@@ -164,7 +165,8 @@ func main() {
 				continue
 			}
 
-			resv, err := ledger.Reserve(jobCtx, job.TenantID, job.RequestID, est, 180000, 0)
+			attemptReqID := fmt.Sprintf("%s:try%d", job.RequestID, job.Attempt+1)
+			resv, err := ledger.Reserve(jobCtx, job.TenantID, attemptReqID, est, 180000, 0)
 			if err != nil || !resv.Allowed {
 				_, _ = sh.Reconcile(jobCtx, shaper.TierP2, est, 0)
 				reason := "INSUFFICIENT_CREDITS"
@@ -182,16 +184,17 @@ func main() {
 			_ = p2Queue.MarkProcessing(jobCtx, job.RequestID, job.Attempt+1)
 
 			res, err := llm.Complete(jobCtx, upstream.ChatRequest{
-				Model:     job.Model,
-				Messages:  job.Messages,
-				MaxTokens: maxTok,
+				Model:         job.Model,
+				Messages:      job.Messages,
+				MaxTokens:     maxTok,
+				SimulateError: job.SimulateError,
 			}, promptEst)
 			if err != nil {
 				if errors.Is(err, upstream.ErrRateLimited) {
 					sh.AIMD.Observe(int(res.LatencyMs), 1)
 				}
 				_, _ = sh.Reconcile(jobCtx, shaper.TierP2, est, 0)
-				_, _ = ledger.Settle(jobCtx, job.TenantID, job.RequestID, 0, 0)
+				_, _ = ledger.Settle(jobCtx, job.TenantID, attemptReqID, 0, 0)
 				// Re-enqueue rejected/failed upstream job with exponential backoff (or DLQ after max attempts)
 				status, _ := p2Queue.RequeueOrDLQ(jobCtx, msgID, job, err.Error(), true, false, time.Now().UnixMilli())
 				log.Printf("[P2 PACER] job=%s upstream failed (%v) -> status=%s", job.RequestID, err, status)
@@ -201,7 +204,7 @@ func main() {
 
 			actual := res.Usage.TotalTokens
 			_, _ = sh.Reconcile(jobCtx, shaper.TierP2, est, actual)
-			_, _ = ledger.Settle(jobCtx, job.TenantID, job.RequestID, actual, 0)
+			_, _ = ledger.Settle(jobCtx, job.TenantID, attemptReqID, actual, 0)
 			_ = p2Queue.AckCompleted(jobCtx, msgID, job, res.Model, res.Content, actual)
 			log.Printf("[P2 PACER] completed job=%s model=%s actual=%d latency=%dms mocked=%v",
 				job.RequestID, res.Model, actual, res.LatencyMs, res.Mocked)
@@ -334,13 +337,14 @@ func main() {
 		// Lane Isolation: P2 persists durably into Redis Streams & returns 202 + poll URL
 		if req.Tier == shaper.TierP2 {
 			msgID, err := p2Queue.Enqueue(r.Context(), batch.Job{
-				RequestID:    req.RequestID,
-				TenantID:     req.TenantID,
-				Model:        req.Model,
-				Messages:     req.Messages,
-				PromptTokens: req.PromptTokens,
-				MaxTokens:    req.MaxTokens,
-				MaxAttempts:  req.MaxAttempts,
+				RequestID:     req.RequestID,
+				TenantID:      req.TenantID,
+				Model:         req.Model,
+				Messages:      req.Messages,
+				PromptTokens:  req.PromptTokens,
+				MaxTokens:     req.MaxTokens,
+				MaxAttempts:   req.MaxAttempts,
+				SimulateError: req.SimulateError,
 			})
 			if err != nil {
 				http.Error(w, "failed to enqueue P2 job: "+err.Error(), http.StatusServiceUnavailable)
@@ -389,11 +393,12 @@ func main() {
 			return
 		}
 
-		// Proxy to Groq (or mock fallback if GROQ_API_KEY is unset)
+		// Proxy to Groq (or sample-data mock fallback if GROQ_API_KEY is unset)
 		res, err := llm.Complete(reqCtx, upstream.ChatRequest{
-			Model:     req.Model,
-			Messages:  req.Messages,
-			MaxTokens: req.MaxTokens,
+			Model:         req.Model,
+			Messages:      req.Messages,
+			MaxTokens:     req.MaxTokens,
+			SimulateError: req.SimulateError,
 		}, promptEst)
 		if err != nil {
 			if errors.Is(err, upstream.ErrRateLimited) {
