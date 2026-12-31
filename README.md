@@ -128,11 +128,12 @@ docker compose up -d
 export GROQ_API_KEY="gsk_your_free_key_here"
 export GATEWAY_PROFILE="groq-free"      # Tunes TPM ceiling to Groq's ~7.2k TPM free tier
 export GROQ_MODEL="llama-3.1-8b-instant" # Or any Groq-hosted open model
+export DATABASE_URL="postgres://gateway:gateway_dev_password@localhost:5432/token_ledger?sslmode=disable"
 
 go run ./cmd/gateway
 ```
 
-Seed two FEFO credit grants (soonest-expiring Promo `G1` + Monthly `G2`) and send a real P0 Wealth Advisory prompt:
+Seed two FEFO credit grants (soonest-expiring Promo `G1` + Monthly `G2`), send a P0 Wealth prompt, and test an async P2 Compliance job:
 
 ```bash
 # 1. Seed Promo G1 (200 tokens, expires in 120s) & Monthly G2 (50,000 tokens, expires in 3600s)
@@ -143,7 +144,12 @@ curl -s -X POST http://localhost:8080/v1/grants -d '{"grant_id":"G2","tenant_id"
 curl -s -X POST http://localhost:8080/v1/chat/completions \
   -d '{"tenant_id":"hk_wealth","tier":"P0","max_tokens":300,"messages":[{"role":"user","content":"Summarize key risks in Hong Kong bond yields in 2 sentences."}]}' | jq .
 
-# 3. Inspect G1 & G2 balances (G1 stays consumed; unused tokens refunded to G2!)
+# 3. Enqueue a durable P2 Compliance batch job (Redis Streams + Retry/DLQ) & poll its status
+curl -s -X POST http://localhost:8080/v1/chat/completions \
+  -d '{"request_id":"p2_doc_1","tenant_id":"hk_wealth","tier":"P2","max_tokens":200,"messages":[{"role":"user","content":"Extract AML risk keywords from this filing."}]}' | jq .
+curl -s http://localhost:8080/v1/jobs/p2_doc_1 | jq .
+
+# 4. Inspect G1 & G2 balances (G1 stays consumed; unused tokens refunded to G2!)
 curl -s "http://localhost:8080/v1/grants?tenant_id=hk_wealth&grant_id=G1" | jq .
 curl -s "http://localhost:8080/v1/grants?tenant_id=hk_wealth&grant_id=G2" | jq .
 ```
