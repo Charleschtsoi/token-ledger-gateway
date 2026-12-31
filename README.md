@@ -1,5 +1,7 @@
 # token-ledger-gateway
 
+> **Live Interactive Demo (No Setup Needed):** **[Launch the Executive & Technical Simulator](https://charleschtsoi.github.io/token-ledger-gateway/simulator/)**
+>
 > **About this project:** A **self-learning project** demonstrating how a Hong Kong financial group can safely share one central AI engine across multiple business units—**keeping VIP client conversations fast** while **making sure promotional AI credits never go to waste**. Includes a clickable **Interactive Simulator** designed for senior management and a working **fail-safe backend demo** that runs with zero API keys.
 
 ---
